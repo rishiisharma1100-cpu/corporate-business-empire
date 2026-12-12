@@ -275,7 +275,7 @@ function defaultState() {
     log: [],
     leaderboard: makeLeaderboard(),
     settings: { speed: 1 },
-    flags: { sandbox: false, welcomed: false, freeRewardClaimed: false, leaderboardV2: true },
+    flags: { sandbox: false, welcomed: false, freeRewardClaimed: false },
     lastSave: now,
     createdAt: now
   };

@@ -18,13 +18,16 @@ function logEvent(text) {
 function refreshUI() {
   if (typeof window.render === 'function') window.render();
 }
+let saveBlocked = false;
 function save() {
+  if (saveBlocked) return;
   state.lastSave = Date.now();
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* file:// fallback */ }
 }
 
 /* ---------------- Init / load ---------------- */
 function initNewGame() {
+  state.leaderboardV = 2;
   state.contracts.offers = [];
   state.contracts.nextOffersTick = 8;
   state.startups.pitches = [];
@@ -83,10 +86,10 @@ function normalizeState() {
   if (!Array.isArray(state.leaderboard) || !state.leaderboard.length) state.leaderboard = makeLeaderboard();
   if (!state.settings) state.settings = { speed: 1 };
   if (!state.flags) state.flags = { sandbox: false, welcomed: false };
-  if (!state.flags.leaderboardV2) {
+  if (state.leaderboardV !== 2) {
     // Rebalanced NPC ladder: reachable top 50 for new groups.
     state.leaderboard = makeLeaderboard();
-    state.flags.leaderboardV2 = true;
+    state.leaderboardV = 2;
   }
   if (!Array.isArray(state.log)) state.log = [];
   for (const d of state.board.directors) if (!d.request) d.request = makeRequestFor(d);
@@ -131,6 +134,7 @@ function loadState() {
 }
 
 function resetGame() {
+  saveBlocked = true;
   try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
   location.reload();
 }
