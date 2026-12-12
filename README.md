@@ -22,7 +22,8 @@ Yahi ek link Android aur Windows dono par kaam karta hai.
 4. Install karne par game ke andar **Group → Install the app** se **+10% income** perk milta hai.
 
 ### Offline file (USB / WhatsApp se share)
-- `corporate-offline.html` download karo — ek hi file mein poora game hai.
+- Direct download: **https://rishiisharma1100-cpu.github.io/corporate-business-empire/corporate-offline.html**
+- Ya repo mein `corporate-offline.html` file kholo — ek hi file mein poora game hai.
 - Kisi bhi phone ya laptop par bhej ke browser mein kholo.
 - Hosted link wala install (home-screen app) isse nahi hota, lekin game poora chalta hai.
 
