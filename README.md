@@ -13,6 +13,25 @@ ya account nahi chahiye.
 Dono Android aur Windows par kaam karte hain. Download link hamesha latest
 version deta hai — file ka naam `Rishi-Corporate.html` hi rehta hai.
 
+## 📱 Apps (Android APK + Windows EXE)
+
+- **Android APK:** https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate.apk
+- **Windows EXE:** https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate-Windows.exe
+
+### Android APK install
+1. APK download karo (link phone ke Chrome mein kholo).
+2. File Manager → Downloads → `Rishi-Corporate.apk` par tap karo.
+3. "Install unknown apps" allow karo (Settings → Chrome/File Manager → Allow).
+4. Install → universal icon se game kholo.
+
+### Windows EXE
+1. `Rishi-Corporate-Windows.exe` download karo.
+2. Double-click karo. SmartScreen aaye to **More info → Run anyway** (app unsigned hai, code-signing certificate paid hota hai).
+3. Koi install nahi chahiye — portable app hai, seedha chal jata hai.
+
+> APK aur EXE dono ke andar wahi game hai jo browser version mein hai.
+> Progress har device par alag save hoti hai.
+
 ### Android (Chrome)
 1. Upar wala link Chrome mein kholo.
 2. Right-top **⋮** menu → **Add to Home screen / Install app**.

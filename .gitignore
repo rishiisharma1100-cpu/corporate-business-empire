@@ -1,0 +1,9 @@
+# Build artifacts / dependencies (binaries are published on GitHub Releases)
+desktop/node_modules/
+desktop/dist/
+desktop/Rishi-Corporate.html
+desktop/icon.png
+android/build/
+android/assets/Rishi-Corporate.html
+android/Rishi-Corporate.apk
+android/debug.keystore

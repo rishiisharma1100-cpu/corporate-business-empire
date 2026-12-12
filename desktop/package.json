@@ -1,0 +1,36 @@
+{
+  "name": "rishi-corporate",
+  "productName": "Rishi Corporate",
+  "version": "1.0.0",
+  "description": "Rishi Corporate — business empire tycoon",
+  "author": "Rishi Sharma",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.rishisharma.rishicorporate",
+    "productName": "Rishi Corporate",
+    "files": [
+      "main.js",
+      "Rishi-Corporate.html",
+      "icon.png"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "icon.png"
+    },
+    "portable": {
+      "artifactName": "Rishi-Corporate-Windows.exe"
+    }
+  }
+}
