@@ -31,6 +31,12 @@
     },
     "portable": {
       "artifactName": "Rishi-Corporate-Windows.exe"
+    },
+    "nsis": {
+      "artifactName": "Rishi-Corporate-Setup.exe",
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
     }
   }
 }

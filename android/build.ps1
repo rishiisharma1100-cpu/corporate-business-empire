@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 
 Write-Host '4/7 Dexing...'
 $classFiles = @(Get-ChildItem (Join-Path $build 'classes') -Recurse -Filter *.class | ForEach-Object { $_.FullName })
-& (Join-Path $bt 'd8.bat') --lib $platform --min-api 24 --output (Join-Path $build 'dex') @classFiles
+& (Join-Path $bt 'd8.bat') --lib $platform --min-api 21 --output (Join-Path $build 'dex') @classFiles
 if ($LASTEXITCODE -ne 0) { throw 'd8 failed' }
 
 Write-Host '5/7 Packing classes.dex...'
