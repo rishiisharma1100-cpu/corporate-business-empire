@@ -192,8 +192,11 @@ function makeLeaderboard() {
     'Harbor', 'Indigo', 'Junction', 'Keystone', 'Legacy', 'Mosaic', 'Northstar', 'Obsidian', 'Paragon', 'Quarry'];
   const suffixes = ['Ltd', 'Group', 'Holding GmbH', 'Capital', 'Corp', 'Industries', 'Ventures', 'Partners', 'Trust', 'Systems'];
   const out = [];
+  const top = 14.954;   // ~$900T for the #1 group
+  const bottom = 6.9;   // ~$8M for the #60 group
   for (let i = 0; i < 60; i++) {
-    const nw = 900e15 * Math.pow(0.70, i) * rnd(0.85, 1.15);
+    const logNw = top - (top - bottom) * (i / 59);
+    const nw = Math.pow(10, logNw) * rnd(0.9, 1.1);
     out.push({
       id: 'npc' + i,
       name: prefixes[i] + ' ' + suffixes[i % suffixes.length],

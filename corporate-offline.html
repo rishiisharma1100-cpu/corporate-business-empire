@@ -771,8 +771,11 @@ function makeLeaderboard() {
     'Harbor', 'Indigo', 'Junction', 'Keystone', 'Legacy', 'Mosaic', 'Northstar', 'Obsidian', 'Paragon', 'Quarry'];
   const suffixes = ['Ltd', 'Group', 'Holding GmbH', 'Capital', 'Corp', 'Industries', 'Ventures', 'Partners', 'Trust', 'Systems'];
   const out = [];
+  const top = 14.954;   // ~$900T for the #1 group
+  const bottom = 6.9;   // ~$8M for the #60 group
   for (let i = 0; i < 60; i++) {
-    const nw = 900e15 * Math.pow(0.70, i) * rnd(0.85, 1.15);
+    const logNw = top - (top - bottom) * (i / 59);
+    const nw = Math.pow(10, logNw) * rnd(0.9, 1.1);
     out.push({
       id: 'npc' + i,
       name: prefixes[i] + ' ' + suffixes[i % suffixes.length],
@@ -3011,12 +3014,14 @@ function renderLeaderboard() {
     </tr>`).join('');
 
   return `
-  ${vHead('Global server', 'Leaderboard', 'Top 50 groups by net worth. Ties are broken by cash on hand.')}
+  ${vHead('Global server', 'Leaderboard', 'Top 50 groups by net worth. Your group is always shown, even outside the top 50.')}
   <div class="hero-strip mb-4">
     <div class="hero-main">
       <p class="eyebrow">Your position</p>
-      <h2>${info.ranked ? `#${info.rank} global` : 'Not yet ranked'} — ${esc(state.company)}</h2>
-      <p class="muted small">${info.ranked ? `Group net worth ${money(nw)}. Keep growing to climb.` : `Reach ${money(info.threshold)} to enter the top 50 (need ${money(Math.max(0, info.threshold - nw))} more).`}</p>
+      <h2>#${myRank} global — ${esc(state.company)}</h2>
+      <p class="muted small">${myRank <= 50
+        ? `Group net worth ${money(nw)}. Keep growing to climb the table.`
+        : `You are outside the top 50. Reach ${money(info.threshold)} to enter — need ${money(Math.max(0, info.threshold - nw))} more.`}</p>
     </div>
     <div class="mini-stats">
       <div class="mini-stat"><span>Your net worth</span><b>${money(nw)}</b></div>
@@ -3167,6 +3172,23 @@ function renderSettings() {
       </div>
       <div class="notice mt-2 small">Export before resetting if you want to keep a backup. Import replaces the current save.</div>
     </div>
+  </div>
+
+  <div class="card mt-4">
+    ${vCardHead('📲 App install & permanent link', 'One link for Android and Windows. Installs like a real app and works offline.',
+      window.ZEN_OFFLINE_FILE ? vPill('Offline file', 'amber') : (state.group.installed ? vPill('Installed +10%', 'green') : vPill('Not installed', '')))}
+    <div class="row wrap between" style="gap:12px">
+      <div style="flex:1;min-width:240px">
+        <div class="tiny muted" style="margin-bottom:4px">Permanent link</div>
+        <div class="tag" style="display:block;padding:7px 9px;word-break:break-all">${esc((window.AppInstall && AppInstall.publicLink && AppInstall.publicLink()) || 'https://rishiisharma1100-cpu.github.io/corporate-business-empire/')}</div>
+      </div>
+      <div class="btn-row">
+        ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? '<button class="btn primary" data-act="installApp">Install app · +10%</button>' : ''}
+        <button class="btn ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? 'ghost' : 'primary'}" data-act="installGuide">Install guide</button>
+        ${window.ZEN_OFFLINE_FILE ? '' : '<a class="btn ghost" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+      </div>
+    </div>
+    <div class="notice mt-2 small">Android: Chrome ⋮ → Add to Home screen. Windows: address bar install icon, or ⋮ → Apps → Install this site as an app. Progress har device par alag save hoti hai.</div>
   </div>
 
   <div class="grid cols-2 mt-4">
