@@ -4,18 +4,18 @@
    CORPORATE — service worker (offline cache)
    ========================================================= */
 
-const CACHE = 'zen-corporate-v11';
+const CACHE = 'zen-corporate-v12';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
+  './styles.css?v=12',
   './manifest.webmanifest',
-  './js/install.js',
-  './js/data.js',
-  './js/engine.js',
-  './js/views.js',
-  './js/ui.js',
-  './js/main.js',
+  './js/install.js?v=12',
+  './js/data.js?v=12',
+  './js/engine.js?v=12',
+  './js/views.js?v=12',
+  './js/ui.js?v=12',
+  './js/main.js?v=12',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
