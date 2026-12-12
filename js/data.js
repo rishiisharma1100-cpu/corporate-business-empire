@@ -242,7 +242,7 @@ function defaultState() {
     company: 'ZEN',
     day: 1,
     tick: 0,
-    cash: 50000,
+    cash: 120000,
     public: false,
     sharePrice: 0,
     sharesOutstanding: 0,

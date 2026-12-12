@@ -464,9 +464,12 @@ function renderContracts() {
     </div>`;
   }).join('');
 
+  const hasProduction = GOODS_INDUSTRIES.some(id => industryStats(id).production > 0);
+
   return `
   ${vHead('Wholesale', 'Contracts', 'Buyers offer fixed-price deals. Deliver on time for a 10% completion bonus.',
     `<span class="pill lime">${active.length} / ${contractSlots()} slots</span>`)}
+  ${!hasProduction ? '<div class="notice warn mb-4 small">📦 Wholesale buyers only approach producers. Buy a <b>factory</b> (Businesses → Factories) and offers will start arriving automatically.</div>' : ''}
   <div class="grid cols-2">
     <div class="stack">
       <div class="row between"><h2>Active contracts</h2><span class="small muted">${active.length} running</span></div>
@@ -474,7 +477,7 @@ function renderContracts() {
     </div>
     <div class="stack">
       <div class="row between"><h2>Open offers</h2><span class="small muted">refresh in ${Math.max(0, state.contracts.nextOffersTick - state.tick)} ticks</span></div>
-      ${offers.length ? offerCards : `<div class="card">${vEmpty('📨', 'No offers right now. New buyers arrive regularly.')}</div>`}
+      ${offers.length ? offerCards : `<div class="card">${vEmpty('📨', hasProduction ? 'No offers right now. New buyers arrive regularly.' : 'No offers yet — factory output needed first.')}</div>`}
     </div>
   </div>`;
 }
