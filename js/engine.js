@@ -83,6 +83,11 @@ function normalizeState() {
   if (!Array.isArray(state.leaderboard) || !state.leaderboard.length) state.leaderboard = makeLeaderboard();
   if (!state.settings) state.settings = { speed: 1 };
   if (!state.flags) state.flags = { sandbox: false, welcomed: false };
+  if (!state.flags.leaderboardV2) {
+    // Rebalanced NPC ladder: reachable top 50 for new groups.
+    state.leaderboard = makeLeaderboard();
+    state.flags.leaderboardV2 = true;
+  }
   if (!Array.isArray(state.log)) state.log = [];
   for (const d of state.board.directors) if (!d.request) d.request = makeRequestFor(d);
   if (!state.contracts.offers.length) {
