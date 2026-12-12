@@ -7,3 +7,5 @@ android/build/
 android/assets/Rishi-Corporate.html
 android/Rishi-Corporate.apk
 android/debug.keystore
+
+android/*.apk.idsig
