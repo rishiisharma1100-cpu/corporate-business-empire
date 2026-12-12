@@ -1,8 +1,8 @@
 {
-  "name": "CORPORATE — Business Empire",
-  "short_name": "CORPORATE",
+  "name": "Rishi Corporate — Business Empire",
+  "short_name": "Rishi Corp",
   "id": "./",
-  "description": "Offline business-empire tycoon: factories, stores, contracts, stocks, IPOs, subsidiaries and a global leaderboard.",
+  "description": "Rishi Corporate — offline business-empire tycoon: factories, stores, contracts, stocks, IPOs, subsidiaries and a global leaderboard.",
   "lang": "en",
   "start_url": "./index.html",
   "scope": "./",

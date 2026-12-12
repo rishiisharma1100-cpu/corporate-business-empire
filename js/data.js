@@ -239,7 +239,7 @@ function defaultState() {
   const firstNews = { ...NEWS[0] };
   return {
     version: SAVE_VERSION,
-    company: 'ZEN',
+    company: 'RISHI CORP',
     day: 1,
     tick: 0,
     cash: 120000,

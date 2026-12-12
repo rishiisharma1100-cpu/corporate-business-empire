@@ -1018,7 +1018,7 @@ function renderGroup() {
       <div class="btn-row mt-2">
         ${window.ZEN_OFFLINE_FILE
           ? '<div class="notice small" style="flex:1">Offline copy chal raha hai — yahi file app hai. Ise WhatsApp/Drive se dusre phone ya laptop par bhejo aur browser mein kholo.</div>'
-          : '<a class="btn ghost sm" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+          : `<a class="btn ghost sm" href="${esc((window.AppInstall && AppInstall.downloadUrl && AppInstall.downloadUrl()) || 'Rishi-Corporate.html')}" download="Rishi-Corporate.html">Download game file</a>`}
       </div>
     </div>
   </div>
@@ -1118,7 +1118,7 @@ function renderSettings() {
       <div class="btn-row">
         ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? '<button class="btn primary" data-act="installApp">Install app · +10%</button>' : ''}
         <button class="btn ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? 'ghost' : 'primary'}" data-act="installGuide">Install guide</button>
-        ${window.ZEN_OFFLINE_FILE ? '' : '<a class="btn ghost" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+        ${window.ZEN_OFFLINE_FILE ? '' : `<a class="btn ghost" href="${esc((window.AppInstall && AppInstall.downloadUrl && AppInstall.downloadUrl()) || 'Rishi-Corporate.html')}" download="Rishi-Corporate.html">Download game file</a>`}
       </div>
     </div>
     <div class="notice mt-2 small">Android: Chrome ⋮ → Add to Home screen. Windows: address bar install icon, or ⋮ → Apps → Install this site as an app. Progress har device par alag save hoti hai.</div>
@@ -1136,7 +1136,7 @@ function renderSettings() {
     </div>
     <div class="card">
       ${vCardHead('About')}
-      <p class="small muted">A personal, offline business-empire tycoon inspired by the browser and Roblox management games you shared. All brands, tickers and people are fictional.</p>
+      <p class="small muted">Rishi Corporate — a personal, offline business-empire tycoon inspired by the browser and Roblox management games you shared. All brands, tickers and people are fictional.</p>
       <div class="mini-stats mt-2">
         <div class="mini-stat"><span>Group rank</span><b>#${rankInfo().rank && rankInfo().ranked ? rankInfo().rank : '—'}</b></div>
         <div class="mini-stat"><span>Companies</span><b>${state.businesses.length + state.subsidiaries.list.length}</b></div>

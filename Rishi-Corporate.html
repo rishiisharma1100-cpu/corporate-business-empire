@@ -3,13 +3,14 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>CORPORATE — Business Empire</title>
-<meta name="description" content="A personal offline business-empire tycoon: factories, stores, contracts, stocks, IPOs, subsidiaries and a global leaderboard." />
+<title>Rishi Corporate — Business Empire</title>
+<meta name="description" content="Rishi Corporate — a personal offline business-empire tycoon: factories, stores, contracts, stocks, IPOs, subsidiaries and a global leaderboard." />
+<meta name="application-name" content="Rishi Corporate" />
 <meta name="theme-color" content="#060d09" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="CORPORATE" />
+<meta name="apple-mobile-web-app-title" content="Rishi Corporate" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307100b'/%3E%3Cpath d='M18 46V20l14 10 14-10v26' stroke='%23b7ff5a' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <!-- Bump ?v= on CSS/JS + CACHE in sw.js together on every deploy so updates land immediately. -->
 <style>
@@ -76,9 +77,11 @@ a{color:var(--lime)}
 }
 .brand-label:hover{color:var(--lime)}
 .brand-name{
+  background:none;border:0;padding:0;text-align:left;
   font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.02em;
-  color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;
+  color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;
 }
+.brand-name:hover{color:var(--lime)}
 .badge{
   display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
   font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
@@ -525,8 +528,7 @@ tbody tr.pick-row .row-main{font-weight:650}
 
   <header class="topbar">
     <div class="brand-block">
-      <button class="brand-label" data-act="rename" title="Rename company">CORPORATE</button>
-      <div class="brand-name" id="h-company">ZEN</div>
+      <button class="brand-name" id="h-company" data-act="rename" title="Rename company">RISHI CORP</button>
       <span class="badge" id="h-status">Private</span>
     </div>
     <div class="news-ticker" id="h-news" aria-live="polite"></div>
@@ -554,7 +556,7 @@ tbody tr.pick-row .row-main{font-weight:650}
 'use strict';
 
 /* =========================================================
-   CORPORATE — installability helpers (PWA)
+   RISHI CORPORATE — installability helpers (PWA)
    ========================================================= */
 
 (function () {
@@ -581,6 +583,10 @@ tbody tr.pick-row .row-main{font-weight:650}
     if (/windows/i.test(ua)) return 'windows';
     if (/macintosh|mac os x/i.test(ua)) return 'mac';
     return 'other';
+  }
+  function downloadUrl() {
+    // Permanent GitHub release asset: always serves the latest offline build as a file download.
+    return 'https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate.html';
   }
 
   window.addEventListener('beforeinstallprompt', e => {
@@ -620,6 +626,7 @@ tbody tr.pick-row .row-main{font-weight:650}
     isHosted,
     publicLink,
     platform,
+    downloadUrl,
     prompt: promptInstall
   };
 })();
@@ -867,7 +874,7 @@ function defaultState() {
   const firstNews = { ...NEWS[0] };
   return {
     version: SAVE_VERSION,
-    company: 'ZEN',
+    company: 'RISHI CORP',
     day: 1,
     tick: 0,
     cash: 120000,
@@ -3159,7 +3166,7 @@ function renderGroup() {
       <div class="btn-row mt-2">
         ${window.ZEN_OFFLINE_FILE
           ? '<div class="notice small" style="flex:1">Offline copy chal raha hai — yahi file app hai. Ise WhatsApp/Drive se dusre phone ya laptop par bhejo aur browser mein kholo.</div>'
-          : '<a class="btn ghost sm" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+          : `<a class="btn ghost sm" href="${esc((window.AppInstall && AppInstall.downloadUrl && AppInstall.downloadUrl()) || 'Rishi-Corporate.html')}" download="Rishi-Corporate.html">Download game file</a>`}
       </div>
     </div>
   </div>
@@ -3259,7 +3266,7 @@ function renderSettings() {
       <div class="btn-row">
         ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? '<button class="btn primary" data-act="installApp">Install app · +10%</button>' : ''}
         <button class="btn ${(window.AppInstall && AppInstall.canPrompt && AppInstall.canPrompt()) ? 'ghost' : 'primary'}" data-act="installGuide">Install guide</button>
-        ${window.ZEN_OFFLINE_FILE ? '' : '<a class="btn ghost" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+        ${window.ZEN_OFFLINE_FILE ? '' : `<a class="btn ghost" href="${esc((window.AppInstall && AppInstall.downloadUrl && AppInstall.downloadUrl()) || 'Rishi-Corporate.html')}" download="Rishi-Corporate.html">Download game file</a>`}
       </div>
     </div>
     <div class="notice mt-2 small">Android: Chrome ⋮ → Add to Home screen. Windows: address bar install icon, or ⋮ → Apps → Install this site as an app. Progress har device par alag save hoti hai.</div>
@@ -3277,7 +3284,7 @@ function renderSettings() {
     </div>
     <div class="card">
       ${vCardHead('About')}
-      <p class="small muted">A personal, offline business-empire tycoon inspired by the browser and Roblox management games you shared. All brands, tickers and people are fictional.</p>
+      <p class="small muted">Rishi Corporate — a personal, offline business-empire tycoon inspired by the browser and Roblox management games you shared. All brands, tickers and people are fictional.</p>
       <div class="mini-stats mt-2">
         <div class="mini-stat"><span>Group rank</span><b>#${rankInfo().rank && rankInfo().ranked ? rankInfo().rank : '—'}</b></div>
         <div class="mini-stat"><span>Companies</span><b>${state.businesses.length + state.subsidiaries.list.length}</b></div>
@@ -3662,12 +3669,12 @@ const ACTIONS = {
       <ol class="small muted" style="margin:0;padding-left:18px;display:grid;gap:3px">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
     </div>`;
     openModal({
-      title: 'Install CORPORATE',
+      title: 'Install Rishi Corporate',
       sub: 'One link for phone and laptop — installs like a real app and works offline.',
       wide: true,
       body: `
         ${link ? `<div class="notice small" style="word-break:break-all;margin-bottom:10px">🔗 <span>${esc(link)}</span></div>`
-          : `<div class="notice warn small" style="margin-bottom:10px">Yeh local file se khula hai. Install ke liye game ko HTTPS link se kholna padta hai (GitHub Pages / Netlify). “Download offline file” abhi bhi kaam karega.</div>`}
+          : `<div class="notice warn small" style="margin-bottom:10px">Yeh local file se khula hai. Install ke liye game ko HTTPS link se kholna padta hai (GitHub Pages / Netlify). “Download game file” abhi bhi kaam karega.</div>`}
         ${row('🤖', 'Android', ['Link ko Chrome mein kholo.', 'Upar right ⋮ menu → “Add to Home screen” / “Install app”.', 'Confirm karo — icon home screen par aa jayega aur offline chalega.'])}
         ${row('🪟', 'Windows', ['Link ko Edge ya Chrome mein kholo.', 'Address bar ke install icon par click karo, ya ⋮ → Apps → “Install this site as an app”.', 'Start menu / taskbar par pin kar do.'])}
         ${row('🍎', 'iPhone / iPad', ['Link ko Safari mein kholo.', 'Share button dabao.', '“Add to Home Screen” choose karo.'])}
@@ -3676,7 +3683,7 @@ const ACTIONS = {
       actions: [
         ...(A.canPrompt && A.canPrompt() ? [{ label: 'Install now', cls: 'primary', act: async () => { const ok = await A.prompt(); if (ok) { markInstalled(); render(true); } } }] : []),
         ...(link ? [{ label: 'Copy link', cls: 'ghost', act: () => copyText(link) }] : []),
-        { label: 'Download offline file', cls: 'ghost', act: () => { location.href = 'corporate-offline.html'; } },
+        { label: 'Download game file', cls: 'ghost', act: () => { location.href = A.downloadUrl ? A.downloadUrl() : 'Rishi-Corporate.html'; } },
         { label: 'Close', cls: 'ghost', act: () => { } }
       ]
     });

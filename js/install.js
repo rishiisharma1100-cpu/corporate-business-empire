@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
-   CORPORATE — installability helpers (PWA)
+   RISHI CORPORATE — installability helpers (PWA)
    ========================================================= */
 
 (function () {
@@ -28,6 +28,10 @@
     if (/windows/i.test(ua)) return 'windows';
     if (/macintosh|mac os x/i.test(ua)) return 'mac';
     return 'other';
+  }
+  function downloadUrl() {
+    // Permanent GitHub release asset: always serves the latest offline build as a file download.
+    return 'https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate.html';
   }
 
   window.addEventListener('beforeinstallprompt', e => {
@@ -67,6 +71,7 @@
     isHosted,
     publicLink,
     platform,
+    downloadUrl,
     prompt: promptInstall
   };
 })();

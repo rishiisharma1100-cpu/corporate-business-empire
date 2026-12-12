@@ -348,12 +348,12 @@ const ACTIONS = {
       <ol class="small muted" style="margin:0;padding-left:18px;display:grid;gap:3px">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
     </div>`;
     openModal({
-      title: 'Install CORPORATE',
+      title: 'Install Rishi Corporate',
       sub: 'One link for phone and laptop — installs like a real app and works offline.',
       wide: true,
       body: `
         ${link ? `<div class="notice small" style="word-break:break-all;margin-bottom:10px">🔗 <span>${esc(link)}</span></div>`
-          : `<div class="notice warn small" style="margin-bottom:10px">Yeh local file se khula hai. Install ke liye game ko HTTPS link se kholna padta hai (GitHub Pages / Netlify). “Download offline file” abhi bhi kaam karega.</div>`}
+          : `<div class="notice warn small" style="margin-bottom:10px">Yeh local file se khula hai. Install ke liye game ko HTTPS link se kholna padta hai (GitHub Pages / Netlify). “Download game file” abhi bhi kaam karega.</div>`}
         ${row('🤖', 'Android', ['Link ko Chrome mein kholo.', 'Upar right ⋮ menu → “Add to Home screen” / “Install app”.', 'Confirm karo — icon home screen par aa jayega aur offline chalega.'])}
         ${row('🪟', 'Windows', ['Link ko Edge ya Chrome mein kholo.', 'Address bar ke install icon par click karo, ya ⋮ → Apps → “Install this site as an app”.', 'Start menu / taskbar par pin kar do.'])}
         ${row('🍎', 'iPhone / iPad', ['Link ko Safari mein kholo.', 'Share button dabao.', '“Add to Home Screen” choose karo.'])}
@@ -362,7 +362,7 @@ const ACTIONS = {
       actions: [
         ...(A.canPrompt && A.canPrompt() ? [{ label: 'Install now', cls: 'primary', act: async () => { const ok = await A.prompt(); if (ok) { markInstalled(); render(true); } } }] : []),
         ...(link ? [{ label: 'Copy link', cls: 'ghost', act: () => copyText(link) }] : []),
-        { label: 'Download offline file', cls: 'ghost', act: () => { location.href = 'corporate-offline.html'; } },
+        { label: 'Download game file', cls: 'ghost', act: () => { location.href = A.downloadUrl ? A.downloadUrl() : 'Rishi-Corporate.html'; } },
         { label: 'Close', cls: 'ghost', act: () => { } }
       ]
     });

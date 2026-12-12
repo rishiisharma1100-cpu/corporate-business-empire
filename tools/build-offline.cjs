@@ -1,9 +1,9 @@
 'use strict';
 
 /* =========================================================
-   CORPORATE — build a single-file offline copy
-   Usage: node tools/build-offline.js
-   Output: corporate-offline.html (double-click to play)
+   RISHI CORPORATE — build a single-file offline copy
+   Usage: node tools/build-offline.cjs
+   Output: Rishi-Corporate.html (double-click to play)
    ========================================================= */
 
 const fs = require('fs');
@@ -34,7 +34,7 @@ for (const file of scripts) {
 
 html = html.replace('<body>', '<body>\n  <script>window.ZEN_OFFLINE_FILE = true;</script>');
 
-const out = path.join(root, 'corporate-offline.html');
+const out = path.join(root, 'Rishi-Corporate.html');
 fs.writeFileSync(out, html, 'utf8');
 const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
-console.log(`Built corporate-offline.html (${kb} KB)`);
+console.log(`Built Rishi-Corporate.html (${kb} KB)`);

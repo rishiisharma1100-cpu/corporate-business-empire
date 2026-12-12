@@ -1,4 +1,4 @@
-# CORPORATE — Business Empire (personal edition)
+# Rishi Corporate — Business Empire (personal edition)
 
 Ek offline, single-player business tycoon game — aapke screenshots wale
 Roblox game se inspired. Sab kuch browser mein chalta hai, koi install
@@ -6,9 +6,12 @@ ya account nahi chahiye.
 
 ## 🔗 Permanent link (phone + laptop)
 
-**https://rishiisharma1100-cpu.github.io/corporate-business-empire/**
+**Online khelo / install karo:** https://rishiisharma1100-cpu.github.io/corporate-business-empire/
 
-Yahi ek link Android aur Windows dono par kaam karta hai.
+**Game file download (permanent):** https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate.html
+
+Dono Android aur Windows par kaam karte hain. Download link hamesha latest
+version deta hai — file ka naam `Rishi-Corporate.html` hi rehta hai.
 
 ### Android (Chrome)
 1. Upar wala link Chrome mein kholo.
@@ -21,9 +24,9 @@ Yahi ek link Android aur Windows dono par kaam karta hai.
 3. Start menu / taskbar par pin kar do.
 4. Install karne par game ke andar **Group → Install the app** se **+10% income** perk milta hai.
 
-### Offline file (USB / WhatsApp se share)
-- Direct download: **https://rishiisharma1100-cpu.github.io/corporate-business-empire/corporate-offline.html**
-- Ya repo mein `corporate-offline.html` file kholo — ek hi file mein poora game hai.
+### Game file (USB / WhatsApp se share)
+- Download: **https://github.com/rishiisharma1100-cpu/corporate-business-empire/releases/latest/download/Rishi-Corporate.html**
+- Ya repo mein `Rishi-Corporate.html` file kholo — ek hi file mein poora game hai.
 - Kisi bhi phone ya laptop par bhej ke browser mein kholo.
 - Hosted link wala install (home-screen app) isse nahi hota, lekin game poora chalta hai.
 
@@ -75,7 +78,7 @@ Game plain HTML/CSS/JS hai (koi build step nahi). Edit karne ke baad:
 node tools/build-offline.cjs
 ```
 
-Ye `corporate-offline.html` (single-file version) dobara bana deta hai.
+Ye `Rishi-Corporate.html` (single-file version) dobara bana deta hai.
 
 ## Note
 

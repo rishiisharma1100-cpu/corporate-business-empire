@@ -4,23 +4,23 @@
    CORPORATE — service worker (offline cache)
    ========================================================= */
 
-const CACHE = 'zen-corporate-v12';
+const CACHE = 'zen-corporate-v13';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=12',
+  './styles.css?v=13',
   './manifest.webmanifest',
-  './js/install.js?v=12',
-  './js/data.js?v=12',
-  './js/engine.js?v=12',
-  './js/views.js?v=12',
-  './js/ui.js?v=12',
-  './js/main.js?v=12',
+  './js/install.js?v=13',
+  './js/data.js?v=13',
+  './js/engine.js?v=13',
+  './js/views.js?v=13',
+  './js/ui.js?v=13',
+  './js/main.js?v=13',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png',
-  './corporate-offline.html'
+  './Rishi-Corporate.html'
 ];
 
 self.addEventListener('install', event => {
