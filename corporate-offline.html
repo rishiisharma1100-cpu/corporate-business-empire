@@ -1,0 +1,3725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>CORPORATE — Business Empire</title>
+<meta name="description" content="A personal offline business-empire tycoon: factories, stores, contracts, stocks, IPOs, subsidiaries and a global leaderboard." />
+<meta name="theme-color" content="#060d09" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="CORPORATE" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307100b'/%3E%3Cpath d='M18 46V20l14 10 14-10v26' stroke='%23b7ff5a' stroke-width='5' fill='none' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --bg:#060d09;
+  --bg-2:#08120d;
+  --panel:#0d1a13;
+  --panel-2:#102118;
+  --panel-3:#13291d;
+  --line:rgba(182,255,150,.11);
+  --line-2:rgba(182,255,150,.22);
+  --lime:#b7ff5a;
+  --lime-2:#8be83f;
+  --green:#2fe38a;
+  --mint:#8fffc4;
+  --text:#e9f5ec;
+  --muted:#8ba396;
+  --dim:#637a6d;
+  --red:#ff7373;
+  --amber:#ffd166;
+  --blue:#6cb8ff;
+  --pink:#ff8fd8;
+  --radius:16px;
+  --radius-sm:10px;
+  --shadow:0 22px 60px rgba(0,0,0,.45);
+  --mono:'Cascadia Mono','JetBrains Mono',Consolas,'Courier New',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:
+    radial-gradient(1200px 600px at 70% -10%,rgba(47,227,138,.10),transparent 60%),
+    radial-gradient(900px 500px at -10% 40%,rgba(183,255,90,.06),transparent 60%),
+    linear-gradient(180deg,var(--bg-2),var(--bg) 45%);
+  font-family:'Inter',Segoe UI,Roboto,system-ui,-apple-system,sans-serif;
+  font-size:14px;line-height:1.45;overflow-x:hidden;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--lime)}
+::selection{background:rgba(183,255,90,.25);color:#fff}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#1d3326;border-radius:20px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+.bg-glow{position:fixed;pointer-events:none;filter:blur(90px);z-index:0;opacity:.5}
+.bg-glow-a{width:520px;height:520px;right:-160px;top:-160px;background:rgba(47,227,138,.18)}
+.bg-glow-b{width:420px;height:420px;left:-180px;bottom:-120px;background:rgba(183,255,90,.10)}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:grid;grid-template-columns:250px minmax(0,1fr) auto;gap:18px;align-items:center;
+  padding:10px 20px;
+  background:rgba(6,13,9,.82);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(18px) saturate(1.2);
+}
+.brand-block{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-label{
+  background:none;border:0;padding:0;color:var(--dim);font-size:10px;font-weight:800;
+  letter-spacing:.22em;text-transform:uppercase;transition:color .15s;
+}
+.brand-label:hover{color:var(--lime)}
+.brand-name{
+  font-family:var(--mono);font-size:22px;font-weight:700;letter-spacing:.02em;
+  color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+  font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid var(--line-2);color:var(--muted);background:rgba(183,255,90,.04);
+  white-space:nowrap;
+}
+.badge.public{color:#07100b;background:var(--lime);border-color:var(--lime)}
+.news-ticker{
+  display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden;
+  padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:linear-gradient(90deg,rgba(47,227,138,.06),rgba(255,255,255,.015));
+}
+.news-label{color:var(--lime);font-size:9px;font-weight:800;letter-spacing:.18em;white-space:nowrap}
+.news-text{
+  font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  min-width:0;flex:1;
+}
+.news-effect{font-family:var(--mono);font-size:10px;color:var(--amber);white-space:nowrap}
+.stats{display:flex;align-items:stretch;gap:2px}
+.stat{
+  display:flex;flex-direction:column;gap:1px;padding:4px 12px;min-width:78px;
+  border-left:1px solid var(--line);
+}
+.stat span{font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim);white-space:nowrap}
+.stat b{font-family:var(--mono);font-size:13px;font-weight:600;white-space:nowrap}
+.stat b.lime{color:var(--lime)}
+.stat b.red{color:var(--red)}
+
+/* ---------- Layout ---------- */
+.shell{position:relative;z-index:1;display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.sidebar{
+  position:sticky;top:58px;height:calc(100vh - 58px);overflow-y:auto;
+  padding:18px 12px 26px;border-right:1px solid var(--line);
+  background:rgba(8,18,13,.5);
+}
+.side-section{margin:0 0 14px}
+.side-label{font-size:9px;font-weight:800;letter-spacing:.18em;color:var(--dim);padding:0 10px 6px}
+.side-item{
+  width:100%;display:flex;align-items:center;gap:10px;
+  background:transparent;border:1px solid transparent;border-radius:10px;
+  padding:8px 10px;margin-bottom:2px;color:var(--muted);text-align:left;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.side-item:hover{background:rgba(183,255,90,.05);color:var(--text)}
+.side-item.active{background:linear-gradient(90deg,rgba(183,255,90,.14),rgba(183,255,90,.03));border-color:var(--line-2);color:var(--text)}
+.side-item.active .side-icon{color:var(--lime)}
+.side-icon{width:20px;text-align:center;font-size:15px;filter:saturate(.85)}
+.side-text{font-size:12px;font-weight:600;letter-spacing:.01em}
+.side-tag{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--dim)}
+.side-item.active .side-tag{color:var(--lime)}
+
+.main{min-width:0;padding:20px 22px 64px}
+.view{max-width:1480px;margin:0 auto;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- Type ---------- */
+.eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--lime);margin:0 0 4px}
+h1.page-title{font-size:clamp(22px,2.4vw,32px);line-height:1.1;margin:0;letter-spacing:-.02em;font-weight:750}
+h1.page-title .thin{color:var(--muted);font-weight:400}
+.page-sub{color:var(--muted);font-size:13px;margin:6px 0 0;max-width:70ch}
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;flex-wrap:wrap;margin-bottom:18px}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap}
+h2{font-size:15px;margin:0;font-weight:700;letter-spacing:-.01em}
+h3{font-size:13px;margin:0;font-weight:700}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.dim{color:var(--dim)}
+.lime{color:var(--lime)}
+.red{color:var(--red)}
+.amber{color:var(--amber)}
+.blue{color:var(--blue)}
+.small{font-size:11.5px}
+.tiny{font-size:10px}
+.nowrap{white-space:nowrap}
+.right{text-align:right}
+.center{text-align:center}
+.strong{font-weight:700}
+.upper{text-transform:uppercase;letter-spacing:.08em}
+
+/* ---------- Grid ---------- */
+.grid{display:grid;gap:12px}
+.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.span-2{grid-column:span 2}
+.span-3{grid-column:span 3}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.row.between{justify-content:space-between}
+.spacer{flex:1}
+.mt-2{margin-top:8px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}
+.mb-2{margin-bottom:8px}.mb-4{margin-bottom:16px}
+
+/* ---------- Cards ---------- */
+.card{
+  position:relative;background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008));
+  border:1px solid var(--line);border-radius:var(--radius);padding:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.02) inset;
+  overflow:hidden;
+}
+.card.tight{padding:12px}
+.card.flush{padding:0}
+.card.glow{border-color:rgba(183,255,90,.28);box-shadow:0 0 34px rgba(183,255,90,.06) inset}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px}
+.card-head .card-title{font-size:13px;font-weight:700;margin:0}
+.card-head .card-sub{font-size:11px;color:var(--muted);margin:2px 0 0}
+.card-body{min-width:0}
+.card-foot{border-top:1px solid var(--line);margin:12px -16px -16px;padding:10px 16px;font-size:11px;color:var(--muted);background:rgba(0,0,0,.1)}
+.divider{height:1px;background:var(--line);margin:12px 0}
+
+/* ---------- KPI ---------- */
+.kpi{
+  padding:13px 14px;border-radius:12px;border:1px solid var(--line);
+  background:linear-gradient(160deg,rgba(255,255,255,.03),rgba(255,255,255,.006));
+}
+.kpi-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--dim);display:flex;align-items:center;gap:6px}
+.kpi-value{font-family:var(--mono);font-size:19px;font-weight:650;margin-top:5px;letter-spacing:-.02em;white-space:nowrap}
+.kpi-value.sm{font-size:15px}
+.kpi-delta{font-size:10.5px;color:var(--muted);margin-top:2px}
+.kpi-delta.up{color:var(--green)}
+.kpi-delta.down{color:var(--red)}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line-2);background:rgba(255,255,255,.035);color:var(--text);
+  padding:7px 12px;border-radius:9px;font-size:11.5px;font-weight:650;letter-spacing:.01em;
+  transition:transform .08s,background .15s,border-color .15s,opacity .15s;white-space:nowrap;
+}
+.btn:hover{background:rgba(183,255,90,.08);border-color:rgba(183,255,90,.4)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled,.btn.disabled{opacity:.38;cursor:not-allowed;transform:none}
+.btn.primary{background:linear-gradient(180deg,var(--lime),var(--lime-2));border-color:var(--lime);color:#07110a;box-shadow:0 0 24px rgba(183,255,90,.15)}
+.btn.primary:hover{filter:brightness(1.05);background:linear-gradient(180deg,#c6ff78,#9bf248)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--line-2)}
+.btn.danger{color:var(--red);border-color:rgba(255,115,115,.3)}
+.btn.danger:hover{background:rgba(255,115,115,.08)}
+.btn.sm{padding:5px 9px;font-size:10.5px;border-radius:7px}
+.btn.xs{padding:3px 7px;font-size:9.5px;border-radius:6px}
+.btn.wide{width:100%}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn .ico{font-size:12px}
+
+/* ---------- Pills / tags ---------- */
+.pill{
+  display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;
+  font-size:9.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.02);white-space:nowrap;
+}
+.pill.lime{color:var(--lime);border-color:rgba(183,255,90,.35);background:rgba(183,255,90,.06)}
+.pill.green{color:var(--green);border-color:rgba(47,227,138,.3);background:rgba(47,227,138,.06)}
+.pill.red{color:var(--red);border-color:rgba(255,115,115,.3);background:rgba(255,115,115,.06)}
+.pill.amber{color:var(--amber);border-color:rgba(255,209,102,.3);background:rgba(255,209,102,.06)}
+.pill.blue{color:var(--blue);border-color:rgba(108,184,255,.3);background:rgba(108,184,255,.06)}
+.tag{font-family:var(--mono);font-size:9.5px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.05);color:var(--muted)}
+
+/* ---------- Progress ---------- */
+.progress{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;position:relative}
+.progress .bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .4s ease}
+.progress.thin{height:4px}
+.progress.tall{height:9px}
+.progress .bar-fill.amber{background:linear-gradient(90deg,#d9a43a,var(--amber))}
+.progress .bar-fill.blue{background:linear-gradient(90deg,#3d86c9,var(--blue))}
+.progress .bar-fill.red{background:linear-gradient(90deg,#c94b4b,var(--red))}
+.progress-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:5px;gap:10px}
+
+/* ---------- Tables ---------- */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.12)}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+thead th{
+  position:sticky;top:0;z-index:2;background:#0c1912;color:var(--dim);
+  font-size:9px;text-transform:uppercase;letter-spacing:.12em;font-weight:800;
+  text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+}
+tbody td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.04);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(183,255,90,.025)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+td.tight,th.tight{padding-left:6px;padding-right:6px}
+.row-main{font-weight:650}
+.row-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.tr-active{background:rgba(183,255,90,.05)}
+.tfoot td{border-top:1px solid var(--line-2);font-weight:700;background:rgba(0,0,0,.15)}
+
+/* ---------- Misc components ---------- */
+.icon-square{
+  width:34px;height:34px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(183,255,90,.07);border:1px solid var(--line);font-size:16px;flex:0 0 auto;
+}
+.icon-square.lg{width:42px;height:42px;font-size:20px;border-radius:11px}
+.icon-square.sm{width:26px;height:26px;font-size:13px;border-radius:7px}
+.list-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.list-row .l-main{min-width:0;flex:1}
+.list-row .l-title{font-size:12px;font-weight:650}
+.list-row .l-sub{font-size:10.5px;color:var(--muted);margin-top:1px}
+.empty{padding:24px 14px;text-align:center;color:var(--dim);border:1px dashed var(--line);border-radius:12px;font-size:12px}
+.empty .big{font-size:22px;display:block;margin-bottom:6px;opacity:.6}
+.notice{
+  display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;
+  border:1px solid var(--line);background:rgba(183,255,90,.035);font-size:11.5px;color:var(--muted);
+}
+.notice.warn{border-color:rgba(255,209,102,.25);background:rgba(255,209,102,.05);color:#d9c68d}
+.notice.bad{border-color:rgba(255,115,115,.25);background:rgba(255,115,115,.05);color:#e6a2a2}
+.chip-bar{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:999px;
+  padding:4px 10px;font-size:10.5px;color:var(--muted);
+}
+.chip:hover,.chip.active{color:var(--text);border-color:var(--line-2);background:rgba(183,255,90,.06)}
+.chip.active{color:var(--lime)}
+.mini-stats{display:flex;gap:14px;flex-wrap:wrap}
+.mini-stat{min-width:64px}
+.mini-stat span{display:block;font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--dim)}
+.mini-stat b{font-family:var(--mono);font-size:12px;font-weight:600}
+.unlock-lock{opacity:.55;filter:grayscale(.3)}
+.lock-msg{font-size:10px;color:var(--amber)}
+
+.biz-row{display:grid;grid-template-columns:34px minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.biz-row:last-child{border-bottom:0}
+.biz-row .b-main{min-width:0}
+.biz-row .b-name{font-size:12px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biz-row .b-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.biz-row .b-stat{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.biz-row .b-stat b{display:block;font-size:11.5px;color:var(--text);font-weight:600}
+.biz-actions{display:flex;gap:5px;justify-content:flex-end;flex-wrap:wrap}
+
+.director{display:flex;flex-direction:column;gap:8px;height:100%}
+.director-top{display:flex;gap:10px;align-items:center}
+.avatar{
+  width:38px;height:38px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:#07110a;
+  background:linear-gradient(135deg,var(--mint),var(--green));
+}
+.avatar.b{background:linear-gradient(135deg,#9cd3ff,var(--blue))}
+.avatar.c{background:linear-gradient(135deg,#ffe29a,var(--amber))}
+.avatar.d{background:linear-gradient(135deg,#ffb1df,var(--pink))}
+.mood{display:flex;align-items:center;gap:8px}
+.mood .progress{flex:1}
+
+.project-levels{display:flex;gap:4px}
+.lvl-pip{width:18px;height:6px;border-radius:4px;background:rgba(255,255,255,.08)}
+.lvl-pip.on{background:var(--lime);box-shadow:0 0 8px rgba(183,255,90,.35)}
+
+.stock-up{color:var(--green)}
+.stock-down{color:var(--red)}
+.price-flash{animation:flash .6s ease}
+@keyframes flash{0%{background:rgba(183,255,90,.12)}100%{background:transparent}}
+
+.news-item{display:flex;gap:9px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:11px}
+.news-item:last-child{border-bottom:0}
+.news-dot{width:6px;height:6px;border-radius:50%;background:var(--lime);margin-top:6px;flex:0 0 auto}
+.news-item.neg .news-dot{background:var(--red)}
+.news-item.neu .news-dot{background:var(--dim)}
+
+.qty{width:74px;padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:rgba(0,0,0,.25);font-family:var(--mono);font-size:11px;text-align:right}
+.qty:focus{outline:none;border-color:var(--lime);box-shadow:0 0 0 2px rgba(183,255,90,.12)}
+
+.hero-strip{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:16px 18px;border-radius:var(--radius);border:1px solid rgba(183,255,90,.25);
+  background:
+    radial-gradient(600px 160px at 10% 0%,rgba(183,255,90,.12),transparent 65%),
+    linear-gradient(100deg,rgba(47,227,138,.07),rgba(255,255,255,.015));
+}
+.hero-strip .hero-main{flex:1;min-width:220px}
+.hero-strip h2{font-size:17px;margin-bottom:3px}
+
+/* ---------- Modal / toast ---------- */
+.modal-root{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(2,7,4,.72);backdrop-filter:blur(8px)}
+.modal-root.open{display:flex}
+.modal{
+  width:min(620px,100%);max-height:86vh;overflow:auto;border-radius:18px;
+  border:1px solid var(--line-2);background:linear-gradient(180deg,#0f2016,#0a1610);
+  box-shadow:var(--shadow);animation:pop .16s ease;
+}
+.modal.wide{width:min(820px,100%)}
+@keyframes pop{from{opacity:0;transform:scale(.97) translateY(6px)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:16px}
+.modal-head .sub{font-size:11px;color:var(--muted);margin-top:2px}
+.modal-body{padding:16px 18px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line);flex-wrap:wrap}
+.modal-close{background:none;border:0;color:var(--dim);font-size:20px;line-height:1;padding:2px 6px}
+.modal-close:hover{color:var(--text)}
+
+.toast-root{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{
+  padding:10px 13px;border-radius:11px;border:1px solid var(--line-2);
+  background:rgba(13,26,19,.96);backdrop-filter:blur(12px);font-size:11.5px;
+  box-shadow:var(--shadow);animation:slide .2s ease;display:flex;gap:8px;align-items:flex-start;
+}
+.toast.good{border-color:rgba(183,255,90,.4)}
+.toast.bad{border-color:rgba(255,115,115,.4)}
+.toast .t-ico{font-size:13px;line-height:1.2}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1200px){
+  .topbar{grid-template-columns:210px minmax(0,1fr);}
+  .news-ticker{order:3;grid-column:1/-1;margin-top:2px}
+  .stats{justify-self:end}
+  .stat{padding:3px 9px;min-width:66px}
+  .cols-5{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:1000px){
+  .shell{grid-template-columns:190px minmax(0,1fr)}
+  .cols-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cols-3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span-3{grid-column:span 2}
+}
+@media(max-width:820px){
+  .topbar{grid-template-columns:1fr auto;padding:9px 12px;gap:8px}
+  .brand-name{max-width:90px;font-size:19px}
+  .stats{gap:0}
+  .stat{padding:2px 7px;min-width:0}
+  .stat:nth-child(2){display:none}
+  .stat span{font-size:8px}
+  .stat b{font-size:11px}
+  .shell{grid-template-columns:1fr}
+  .sidebar{
+    position:sticky;top:52px;height:auto;z-index:30;display:flex;gap:4px;overflow-x:auto;
+    padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);background:rgba(6,13,9,.94);
+  }
+  .side-section{display:flex;gap:4px;margin:0}
+  .side-label{display:none}
+  .side-item{width:auto;padding:6px 9px;margin:0;white-space:nowrap}
+  .side-text{font-size:11px}
+  .side-tag{display:none}
+  .main{padding:14px 12px 60px}
+  .cols-2,.cols-3,.cols-4,.cols-5{grid-template-columns:1fr}
+  .span-2,.span-3{grid-column:span 1}
+  .page-head{margin-bottom:12px}
+  .biz-row{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}
+  .biz-row .b-stat{display:none}
+  .biz-actions{grid-column:1/-1;justify-content:flex-start}
+  table{font-size:10.5px}
+  thead th,tbody td{padding:7px 7px}
+  .hide-m{display:none}
+}
+@media(max-width:560px){
+  .news-ticker{display:none}
+  .stat:nth-child(4){display:none}
+  .btn{padding:6px 9px;font-size:10.5px}
+  .kpi-value{font-size:16px}
+  .hero-strip{padding:13px}
+  .toast-root{left:12px;right:12px;max-width:none}
+}
+
+/* ---------- Smooth UI polish ---------- */
+.tickbar{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:rgba(183,255,90,.07);overflow:hidden;pointer-events:none}
+.tickbar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--lime));box-shadow:0 0 10px rgba(183,255,90,.55);transition:width .3s linear,opacity .3s}
+.tickbar span.tick-done{animation:tickFlash .55s ease}
+@keyframes tickFlash{
+  0%{opacity:.35;box-shadow:0 0 22px rgba(183,255,90,1)}
+  40%{opacity:1}
+  100%{opacity:1;box-shadow:0 0 10px rgba(183,255,90,.55)}
+}
+
+@keyframes viewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.view.view-enter{animation:viewIn .26s cubic-bezier(.22,.82,.3,1)}
+.view{animation:none}
+
+.card{transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease}
+.side-item{transition:background .16s ease,color .16s ease,border-color .16s ease,transform .12s ease}
+.side-item:active{transform:scale(.985)}
+.kpi{transition:border-color .2s ease,background .2s ease}
+table tbody tr{transition:background .15s ease}
+tr.tr-active{background:rgba(183,255,90,.07)}
+.stat b,.kpi-value,.mono,.num{font-variant-numeric:tabular-nums}
+.stat b{transition:color .2s ease}
+.notice{transition:background .2s ease,border-color .2s ease}
+.modal{will-change:transform,opacity}
+.modal-root.open .modal{animation:pop .2s cubic-bezier(.22,.82,.3,1)}
+.btn:active{transform:translateY(1px) scale(.995)}
+.side-item:focus-visible,.btn:focus-visible,a:focus-visible{outline:2px solid rgba(183,255,90,.55);outline-offset:2px}
+
+@media(max-width:820px){
+  .side-item{min-height:34px;display:inline-flex;align-items:center}
+  .tickbar{height:2px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
+}
+
+</style>
+</head>
+<body>
+  <script>window.ZEN_OFFLINE_FILE = true;</script>
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+
+  <header class="topbar">
+    <div class="brand-block">
+      <button class="brand-label" data-act="rename" title="Rename company">CORPORATE</button>
+      <div class="brand-name" id="h-company">ZEN</div>
+      <span class="badge" id="h-status">Private</span>
+    </div>
+    <div class="news-ticker" id="h-news" aria-live="polite"></div>
+    <div class="stats" id="h-stats">
+      <div class="stat"><span>Day</span><b id="h-day">1</b></div>
+      <div class="stat"><span>Cash</span><b id="h-cash">$50,000</b></div>
+      <div class="stat"><span>Group net worth</span><b id="h-networth">$50,000</b></div>
+      <div class="stat"><span>Profit / tick</span><b id="h-profit" class="lime">+$0</b></div>
+      <div class="stat"><span>Next tick</span><b id="h-next">10s</b></div>
+    </div>
+    <div class="tickbar" aria-hidden="true"><span id="tickbar-fill"></span></div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <section id="view" class="view" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <div class="modal-root" id="modal-root"></div>
+  <div class="toast-root" id="toast-root"></div>
+
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — installability helpers (PWA)
+   ========================================================= */
+
+(function () {
+  let deferredPrompt = null;
+
+  function isStandalone() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+      || window.navigator.standalone === true;
+  }
+  function isHosted() {
+    return location.protocol === 'https:'
+      || location.hostname === 'localhost'
+      || location.hostname === '127.0.0.1';
+  }
+  function publicLink() {
+    if (!isHosted()) return '';
+    const path = location.pathname.replace(/index\.html$/i, '');
+    return location.origin + path;
+  }
+  function platform() {
+    const ua = navigator.userAgent || '';
+    if (/android/i.test(ua)) return 'android';
+    if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+    if (/windows/i.test(ua)) return 'windows';
+    if (/macintosh|mac os x/i.test(ua)) return 'mac';
+    return 'other';
+  }
+
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.dispatchEvent(new CustomEvent('zen:installready'));
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    if (typeof markInstalled === 'function') markInstalled();
+  });
+
+  window.addEventListener('load', () => {
+    // Launched from the home screen / Start menu → treat as installed.
+    if (isStandalone() && typeof state !== 'undefined' && typeof markInstalled === 'function') {
+      markInstalled(true);
+    }
+  });
+
+  async function promptInstall() {
+    if (!deferredPrompt) return false;
+    const ev = deferredPrompt;
+    deferredPrompt = null;
+    try { ev.prompt(); } catch (e) { return false; }
+    try {
+      const choice = await ev.userChoice;
+      return choice && choice.outcome === 'accepted';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  window.AppInstall = {
+    canPrompt: () => !!deferredPrompt,
+    isStandalone,
+    isHosted,
+    publicLink,
+    platform,
+    prompt: promptInstall
+  };
+})();
+
+</script>
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — data, catalogs, formatting, default state
+   ========================================================= */
+
+const SAVE_KEY = 'zen-corporate-save-v1';
+const TICK_MS = 10000;
+const SAVE_VERSION = 1;
+
+const UNITS = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi', 'Sx', 'Sp', 'Oc', 'No', 'Dc', 'Ud', 'Dd'];
+
+function fmt(n, dec = 2) {
+  if (n === Infinity) return '∞';
+  const neg = n < 0;
+  n = Math.abs(n);
+  if (!isFinite(n)) return '∞';
+  if (n < 1000) {
+    const v = n < 10 && Math.abs(n % 1) > 0.0001 ? n.toFixed(dec) : Math.round(n).toString();
+    return (neg ? '-' : '') + v;
+  }
+  let i = 0;
+  while (n >= 1000 && i < UNITS.length - 1) { n /= 1000; i++; }
+  const d = n < 10 ? dec : n < 100 ? 1 : 0;
+  return (neg ? '-' : '') + n.toFixed(d) + UNITS[i];
+}
+
+function money(n, dec = 2) {
+  return (n < 0 ? '-$' : '$') + fmt(Math.abs(n || 0), dec);
+}
+
+function moneyShort(n) { return money(n, 1); }
+
+function pct(n, dec = 1) {
+  return (n >= 0 ? '+' : '') + n.toFixed(dec) + '%';
+}
+
+function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function roman(n) { return ['I','II','III','IV','V','VI','VII','VIII','IX','X'][n - 1] || String(n); }
+
+/* ---------------- Regions ---------------- */
+const HQ_REGION = 'apac';
+
+const REGIONS = {
+  na:   { id: 'na',   name: 'N. America',   short: 'N. America',   mult: 1.00, wage: 1.00, cost: 1.00, tax: 0.22 },
+  sa:   { id: 'sa',   name: 'S. America',   short: 'S. America',   mult: 0.80, wage: 0.75, cost: 0.90, tax: 0.18 },
+  eu:   { id: 'eu',   name: 'Europe',       short: 'Europe',       mult: 1.12, wage: 1.15, cost: 1.08, tax: 0.25 },
+  me:   { id: 'me',   name: 'Africa & ME',  short: 'Africa & ME',  mult: 0.70, wage: 0.60, cost: 0.80, tax: 0.14 },
+  apac: { id: 'apac', name: 'Asia-Pacific', short: 'Asia-Pacific', mult: 1.25, wage: 1.05, cost: 1.05, tax: 0.20 }
+};
+const REGION_IDS = Object.keys(REGIONS);
+
+/* ---------------- Industries ---------------- */
+const INDUSTRIES = {
+  packagedFood: { name: 'Packaged Food',  icon: '🥫', product: 'Packaged Food',  price: 8,     material: 2.4,   goods: true },
+  clothing:     { name: 'Clothing',       icon: '👕', product: 'Clothing',       price: 55,    material: 9,     goods: true },
+  furniture:    { name: 'Furniture',      icon: '🛋️', product: 'Furniture',      price: 320,   material: 38,    goods: true },
+  automobiles:  { name: 'Automobiles',    icon: '🚗', product: 'Automobiles',    price: 28000, material: 9500,  goods: true },
+  luxury:       { name: 'Luxury Goods',   icon: '💎', product: 'Luxury Goods',   price: 2200,  material: 600,   goods: true },
+  pharma:       { name: 'Pharma',         icon: '💊', product: 'Pharmaceuticals', price: 85,   material: 22,    goods: true },
+  energy:       { name: 'Energy',         icon: '⚡', product: 'Clean Energy',   price: 24,    material: 4.5,   goods: false },
+  media:        { name: 'Media',          icon: '📺', product: 'Media Ads',      price: 0,     material: 0,     goods: false },
+  realEstate:   { name: 'Real Estate',    icon: '🏢', product: 'Rent',           price: 0,     material: 0,     goods: false },
+  retail:       { name: 'Retail',         icon: '🛍️', product: 'Retail Sales',   price: 0,     material: 0,     goods: false },
+  aiSoftware:   { name: 'AI Software',    icon: '🤖', product: 'AI Software',    price: 0,     material: 0,     goods: false },
+  aerospace:    { name: 'Aerospace',      icon: '🚀', product: 'Aerospace',      price: 0,     material: 0,     goods: false },
+  spaceMining:  { name: 'Space Mining',   icon: '☄️', product: 'Rare Ores',      price: 0,     material: 0,     goods: false }
+};
+const INDUSTRY_IDS = Object.keys(INDUSTRIES);
+const GOODS_INDUSTRIES = INDUSTRY_IDS.filter(id => INDUSTRIES[id].goods);
+
+/* Industry unlocks (net worth) */
+const INDUSTRY_UNLOCKS = {
+  packagedFood: 0,
+  clothing: 0,
+  furniture: 0,
+  luxury: 0,
+  pharma: 0,
+  energy: 0,
+  media: 0,
+  realEstate: 0,
+  retail: 0,
+  automobiles: 25e6,
+  aiSoftware: 5e9,
+  aerospace: 50e9,
+  spaceMining: 250e9
+};
+
+/* ---------------- Business types ---------------- */
+const TYPES = [
+  { id: 'foodStore',       name: 'Grocery Store',        industry: 'packagedFood', kind: 'store',    cost: 30000,  units: 160, wage: 120 },
+  { id: 'foodFactory',     name: 'Food Factory',         industry: 'packagedFood', kind: 'factory',  cost: 65000,  units: 180, wage: 150 },
+  { id: 'clothingStore',   name: 'Fashion Store',        industry: 'clothing',     kind: 'store',    cost: 160000, units: 55,  wage: 350 },
+  { id: 'clothingFactory', name: 'Garment Factory',      industry: 'clothing',     kind: 'factory',  cost: 300000, units: 70,  wage: 500 },
+  { id: 'furnitureStore',  name: 'Furniture Showroom',   industry: 'furniture',    kind: 'store',    cost: 550000, units: 30,  wage: 600 },
+  { id: 'furnitureFactory',name: 'Furniture Plant',      industry: 'furniture',    kind: 'factory',  cost: 1100000,units: 40,  wage: 1200 },
+  { id: 'autoDealer',      name: 'Auto Dealership',      industry: 'automobiles',  kind: 'store',    cost: 9000000,units: 12,  wage: 8000 },
+  { id: 'autoFactory',     name: 'Auto Factory',         industry: 'automobiles',  kind: 'factory',  cost: 9000000,units: 16,  wage: 3000 },
+  { id: 'luxuryBoutique',  name: 'Luxury Boutique',      industry: 'luxury',       kind: 'store',    cost: 1600000,units: 22,  wage: 7000 },
+  { id: 'luxuryAtelier',   name: 'Luxury Atelier',       industry: 'luxury',       kind: 'factory',  cost: 3200000,units: 30,  wage: 2000 },
+  { id: 'pharmacy',        name: 'Pharmacy Chain',       industry: 'pharma',       kind: 'store',    cost: 380000, units: 120, wage: 900 },
+  { id: 'pharmaPlant',     name: 'Pharma Plant',         industry: 'pharma',       kind: 'factory',  cost: 700000, units: 90,  wage: 400 },
+  { id: 'mediaHouse',      name: 'Media House',          industry: 'media',        kind: 'media',    cost: 650000, units: 0,   wage: 450,  profit: 7000 },
+  { id: 'adNetwork',       name: 'Ad Network',           industry: 'media',        kind: 'media',    cost: 2200000,units: 0,   wage: 1600, profit: 24000 },
+  { id: 'officeTower',     name: 'Office Tower',         industry: 'realEstate',   kind: 'realestate',cost: 1800000,units: 0,  wage: 900,  profit: 20000 },
+  { id: 'smartCity',       name: 'Smart City',           industry: 'realEstate',   kind: 'realestate',cost: 12000000,units: 0, wage: 5000, profit: 130000 },
+  { id: 'retailStore',     name: 'Retail Store',         industry: 'retail',       kind: 'service',  cost: 220000, units: 0,   wage: 500,  profit: 2600 },
+  { id: 'retailEmpire',    name: 'Global Retail Empire', industry: 'retail',       kind: 'service',  cost: 18000000,units: 0,  wage: 4000, profit: 195000 },
+  { id: 'solarFarm',       name: 'Solar Farm',           industry: 'energy',       kind: 'service',  cost: 2400000,units: 0,   wage: 900,  profit: 26000 },
+  { id: 'fusionPlant',     name: 'Fusion Plant',         industry: 'energy',       kind: 'service',  cost: 60000000,units: 0,  wage: 18000,profit: 650000 },
+  { id: 'aiLab',           name: 'AI Lab',               industry: 'aiSoftware',   kind: 'service',  cost: 22000000,units: 0,  wage: 8000, profit: 240000 },
+  { id: 'aerospacePlant',  name: 'Aerospace Plant',      industry: 'aerospace',    kind: 'service',  cost: 180000000,units: 0,wage: 60000,profit: 1900000 },
+  { id: 'spaceMine',       name: 'Space Mine',           industry: 'spaceMining',  kind: 'service',  cost: 1200000000,units: 0,wage: 350000,profit: 12500000 }
+];
+const TYPE_BY_ID = Object.fromEntries(TYPES.map(t => [t.id, t]));
+
+/* ---------------- Market news ---------------- */
+const NEWS = [
+  { text: 'Wholesalers are paying premium prices',                   kind: 'contract', value: 0.25 },
+  { text: 'Property boom in Asia-Pacific',                            kind: 'demand',   industry: 'realEstate', region: 'apac', value: 0.25 },
+  { text: 'Cheap Luxury Goods materials flood the market',            kind: 'material', industry: 'luxury',     value: -0.30 },
+  { text: 'Packaged Food sales slump in Europe',                      kind: 'demand',   industry: 'packagedFood', region: 'eu', value: -0.20 },
+  { text: 'Advertising market heats up',                              kind: 'profit',   industry: 'media',      value: 0.25 },
+  { text: 'Supply shortage pushes Automobiles material costs up',     kind: 'material', industry: 'automobiles', value: 0.30 },
+  { text: 'Furniture material costs up',                              kind: 'material', industry: 'furniture',  value: 0.25 },
+  { text: 'Energy demand surges worldwide',                           kind: 'profit',   industry: 'energy',     value: 0.20 },
+  { text: 'AI investment boom lifts software margins',                kind: 'profit',   industry: 'aiSoftware', value: 0.30 },
+  { text: 'Cheap Clothing imports hit the market',                    kind: 'material', industry: 'clothing',   value: -0.20 },
+  { text: 'Tourism rebound lifts Retail sales',                       kind: 'profit',   industry: 'retail',     value: 0.20 },
+  { text: 'Space contracts dry up this quarter',                      kind: 'profit',   industry: 'spaceMining',value: -0.20 },
+  { text: 'Pharma demand climbs as flu season starts',                kind: 'demand',   industry: 'pharma',     value: 0.20 },
+  { text: 'Aerospace orders hit record highs',                        kind: 'profit',   industry: 'aerospace',  value: 0.20 }
+];
+
+/* ---------------- Research ---------------- */
+const RESEARCH = [
+  { id: 'efficiency', name: 'Operating Efficiency', icon: '⚙️', desc: '+6% income per level',                 base: 250000, mult: 2.55, max: 10 },
+  { id: 'demand',     name: 'Store Demand',         icon: '📈', desc: '+8% store capacity per level',         base: 400000, mult: 2.55, max: 10 },
+  { id: 'output',     name: 'Factory Output',       icon: '🏭', desc: '+8% factory output per level',         base: 400000, mult: 2.55, max: 10 },
+  { id: 'contracts',  name: 'Contract Desk',        icon: '📦', desc: '+10% contract payouts per level',      base: 300000, mult: 2.45, max: 8 },
+  { id: 'slots',      name: 'Business Slots',       icon: '🧩', desc: '+4 business slots per level',          base: 1000000,mult: 2.8,  max: 8 },
+  { id: 'tax',        name: 'Tax Optimization',     icon: '🧾', desc: '−1.5% effective tax per level',        base: 5000000,mult: 3.1,  max: 8 },
+  { id: 'subsidiary', name: 'Holding Company',      icon: '🏛️', desc: '+1 subsidiary slot per level',         base: 50000000,mult: 3.2, max: 3 },
+  { id: 'startup',    name: 'Venture Desk',         icon: '🚀', desc: '+1 startup stake slot per level',      base: 20000000,mult: 2.9, max: 2 }
+];
+const RESEARCH_BY_ID = Object.fromEntries(RESEARCH.map(r => [r.id, r]));
+
+/* ---------------- Megaprojects ---------------- */
+const PROJECTS = [
+  { id: 'satellite', name: 'Satellite Network',  icon: '🛰️', desc: 'Global coverage puts your brands on every screen: more customers at every store.', now: '+5% store demand', next: '+10% store demand', costs: [250e9, 3e12, 25e12] },
+  { id: 'deepSea',   name: 'Deep-Sea Mining',    icon: '🌊', desc: 'Your own fleet mines the ocean floor: cheaper materials for every factory.', now: '−5% factory materials', next: '−10% factory materials', costs: [250e9, 3e12, 25e12] },
+  { id: 'fusion',    name: 'Fusion Power Grid',  icon: '⚛️', desc: 'Cheap clean power runs more automation at every site: lower wages everywhere.', now: '−4% wages', next: '−8% wages', costs: [400e9, 5e12, 40e12] },
+  { id: 'arcology',  name: 'Arcology Cities',    icon: '🏙️', desc: 'Self-contained mega cities full of tenants: more rent from every property.', now: '+8% rent', next: '+16% rent', costs: [600e9, 8e12, 60e12] }
+];
+const PROJECT_BY_ID = Object.fromEntries(PROJECTS.map(p => [p.id, p]));
+
+/* ---------------- Stocks ---------------- */
+function defaultStocks() {
+  const rows = [
+    ['atls', 'Atlas Motor',      'ATLS', 'Automotive', 36.96],
+    ['hlxp', 'Helix Pharma',     'HLXP', 'Healthcare', 78.58],
+    ['nova', 'Nova Systems',     'NOVA', 'Technology', 222.12],
+    ['grdn', 'Garden Foods',     'GRDN', 'Consumer',   28.84],
+    ['sky',  'Skyline Air',      'SKYA', 'Travel',     22.91],
+    ['terra','Terra Energy',     'TERA', 'Energy',     81.80],
+    ['orb',  'Orbital Works',    'ORBW', 'Aerospace',  412.40],
+    ['vant', 'Vantage Media',    'VNTA', 'Media',      64.15],
+    ['meri', 'Meridian Bank',    'MRDN', 'Financials', 158.32],
+    ['kest', 'Kestrel Robotics', 'KSTR', 'Technology', 305.75],
+    ['sola', 'Solace Health',    'SLCH', 'Healthcare', 112.40],
+    ['iron', 'Ironclad Logistics','IRCL','Logistics',  47.63],
+    ['lume', 'Lumen Retail',     'LMNR', 'Retail',     19.88],
+    ['quan', 'Quantum Labs',     'QNTL', 'Technology', 540.10]
+  ];
+  return rows.map(([id, name, ticker, sector, price]) => ({
+    id, name, ticker, sector, price, prev: price,
+    shares: 1e9 + Math.floor(Math.random() * 9e9),
+    div: 0.0007 + Math.random() * 0.0016
+  }));
+}
+
+/* ---------------- Leaderboard ---------------- */
+function makeLeaderboard() {
+  const prefixes = ['DUSCORE', 'Seles Beck', 'Faustian', 'NEBU', 'HARV', 'MMECOM', 'Meridian', 'Orion', 'Vanta', 'Helios',
+    'Astra', 'Nova', 'Atlas', 'Kestrel', 'Solace', 'Lumen', 'Quantum', 'Terra', 'Skyline', 'Ironclad',
+    'Garden', 'Pacific', 'Northwind', 'Silverline', 'Redwood', 'Bluechip', 'Cobalt', 'Evergreen', 'Horizon', 'Aurora',
+    'Vertex', 'Pinnacle', 'Cardinal', 'Summit', 'Onyx', 'Zenith', 'Halcyon', 'Beacon', 'Crestline', 'Monarch',
+    'Sable', 'Titan', 'Vanguard', 'Westgate', 'Apex', 'Contour', 'Delphi', 'Eclipse', 'Foundry', 'Granite',
+    'Harbor', 'Indigo', 'Junction', 'Keystone', 'Legacy', 'Mosaic', 'Northstar', 'Obsidian', 'Paragon', 'Quarry'];
+  const suffixes = ['Ltd', 'Group', 'Holding GmbH', 'Capital', 'Corp', 'Industries', 'Ventures', 'Partners', 'Trust', 'Systems'];
+  const out = [];
+  for (let i = 0; i < 60; i++) {
+    const nw = 900e15 * Math.pow(0.70, i) * rnd(0.85, 1.15);
+    out.push({
+      id: 'npc' + i,
+      name: prefixes[i] + ' ' + suffixes[i % suffixes.length],
+      nw,
+      status: Math.random() < 0.55 ? 'Public' : 'Private',
+      subs: Math.floor(rnd(0, 13))
+    });
+  }
+  out.sort((a, b) => b.nw - a.nw);
+  return out;
+}
+
+/* ---------------- Directors ---------------- */
+function makeDirectors() {
+  return [
+    { id: 'growth',  name: 'Victoria Hale',  role: 'Growth Director',   mood: 72, color: 'a' },
+    { id: 'finance', name: 'Marcus Chen',    role: 'Finance Director',  mood: 100, color: 'b' },
+    { id: 'brand',   name: 'Amara Okafor',   role: 'Brand Director',    mood: 23, color: 'c' },
+    { id: 'holder',  name: 'Sofia Lindqvist',role: 'Shareholder Rep',   mood: 100, color: 'd' }
+  ];
+}
+
+/* ---------------- Books ---------------- */
+const REV_KEYS = ['retail', 'wholesale', 'contracts', 'media', 'rent', 'services', 'investment', 'subsidiaries'];
+const EXP_KEYS = ['materials', 'stock', 'wages', 'upkeep', 'tax', 'dividends', 'interest', 'penalties'];
+
+function emptyRev() { return Object.fromEntries(REV_KEYS.map(k => [k, 0])); }
+function emptyExp() { return Object.fromEntries(EXP_KEYS.map(k => [k, 0])); }
+function emptyBooks(month = 1) {
+  return {
+    month, day: 1,
+    cur: { rev: emptyRev(), exp: emptyExp() },
+    last: { rev: emptyRev(), exp: emptyExp() }
+  };
+}
+
+/* ---------------- Default state ---------------- */
+function defaultState() {
+  const now = Date.now();
+  const firstNews = { ...NEWS[0] };
+  return {
+    version: SAVE_VERSION,
+    company: 'ZEN',
+    day: 1,
+    tick: 0,
+    cash: 50000,
+    public: false,
+    sharePrice: 0,
+    sharesOutstanding: 0,
+    sharesPlayer: 0,
+    ipoProceeds: 0,
+    businesses: [],
+    baseSlots: 12,
+    research: { efficiency: 0, demand: 0, output: 0, contracts: 0, slots: 0, tax: 0, subsidiary: 0, startup: 0 },
+    contracts: { active: [], offers: [], nextOffersTick: 18, completed: 0 },
+    board: { directors: makeDirectors(), nextMeetingTick: 20, inbox: [], nextInboxTick: 10 },
+    subsidiaries: { list: [], offers: [], slots: 5, nextSlotNetWorth: 5e12, nextOfferTick: 20 },
+    startups: { stakes: [], pitches: [], slots: 4, nextPitchTick: 10, earned: 0 },
+    megaprojects: { satellite: 0, deepSea: 0, fusion: 0, arcology: 0 },
+    legacy: 0,
+    bank: { debt: 0, savings: 0 },
+    stocks: defaultStocks(),
+    portfolio: {},
+    portfolioCost: {},
+    group: { joined: false, favorited: false, installed: false },
+    vip: false,
+    boost: { perm: 0, temp: 0, tempTicks: 0 },
+    news: { index: 0, effect: firstNews, ticksLeft: 5, history: [{ ...firstNews, day: 1 }] },
+    stats: { upgrades: 0, contractsDone: 0, ipos: 0, bestNetWorth: 0, startupEarned: 0, totalTicks: 0, founderPoints: 0 },
+    books: emptyBooks(1),
+    lifetime: { rev: emptyRev(), exp: emptyExp() },
+    lastEcon: null,
+    lastProfit: 0,
+    dailyBonusAt: 0,
+    freeRewardTick: 0,
+    log: [],
+    leaderboard: makeLeaderboard(),
+    settings: { speed: 1 },
+    flags: { sandbox: false, welcomed: false, freeRewardClaimed: false },
+    lastSave: now,
+    createdAt: now
+  };
+}
+
+/* ---------------- Deep merge for save migration ---------------- */
+function mergeDefaults(base, saved) {
+  if (Array.isArray(base)) return Array.isArray(saved) ? saved : base;
+  if (base && typeof base === 'object') {
+    const out = { ...base };
+    if (saved && typeof saved === 'object') {
+      for (const k of Object.keys(saved)) {
+        out[k] = k in base ? mergeDefaults(base[k], saved[k]) : saved[k];
+      }
+    }
+    return out;
+  }
+  return saved === undefined || saved === null ? base : saved;
+}
+
+/* ---------------- Small helpers ---------------- */
+function regionName(id) { return (REGIONS[id] || REGIONS.na).name; }
+function industryName(id) { return (INDUSTRIES[id] || {}).name || id; }
+
+function monthProgress(state) {
+  const day = ((state.tick % 30) + 30) % 30 + 1;
+  return { day, month: state.books.month };
+}
+
+function totalRev(b) { return REV_KEYS.reduce((s, k) => s + (b.rev[k] || 0), 0); }
+function totalExp(b) { return EXP_KEYS.reduce((s, k) => s + (b.exp[k] || 0), 0); }
+
+</script>
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — engine: state, economy, ticks, actions
+   ========================================================= */
+
+let state = defaultState();
+let nextTickAt = Date.now() + TICK_MS;
+
+/* ---------------- UI bridges ---------------- */
+function notify(msg, type = 'good') {
+  if (typeof window.toast === 'function') window.toast(msg, type);
+}
+function logEvent(text) {
+  state.log.unshift({ day: state.day, text });
+  if (state.log.length > 80) state.log.length = 80;
+}
+function refreshUI() {
+  if (typeof window.render === 'function') window.render();
+}
+function save() {
+  state.lastSave = Date.now();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* file:// fallback */ }
+}
+
+/* ---------------- Init / load ---------------- */
+function initNewGame() {
+  state.contracts.offers = [];
+  state.contracts.nextOffersTick = 8;
+  state.startups.pitches = [];
+  for (let i = 0; i < 2; i++) state.startups.pitches.push(makePitch());
+  state.startups.nextPitchTick = 10;
+  assignAllBoardRequests();
+  state.lastProfit = forecast().net;
+  logEvent('Company founded. First office opened in Asia-Pacific.');
+  save();
+}
+
+function normalizeState() {
+  if (!state.research) state.research = defaultState().research;
+  for (const r of RESEARCH) if (typeof state.research[r.id] !== 'number') state.research[r.id] = 0;
+  if (!state.contracts) state.contracts = { active: [], offers: [], nextOffersTick: 18 };
+  if (!Array.isArray(state.contracts.active)) state.contracts.active = [];
+  if (!Array.isArray(state.contracts.offers)) state.contracts.offers = [];
+  if (typeof state.contracts.extraSlots !== 'number') state.contracts.extraSlots = 0;
+  if (!state.startups) state.startups = { stakes: [], pitches: [], slots: 4, nextPitchTick: 10, earned: 0 };
+  if (!Array.isArray(state.startups.stakes)) state.startups.stakes = [];
+  if (!Array.isArray(state.startups.pitches)) state.startups.pitches = [];
+  if (typeof state.startups.extraSlots !== 'number') state.startups.extraSlots = 0;
+  if (!state.subsidiaries) state.subsidiaries = { list: [], offers: [], slots: 5, nextSlotNetWorth: 5e12, nextOfferTick: 20 };
+  if (!Array.isArray(state.subsidiaries.list)) state.subsidiaries.list = [];
+  if (!Array.isArray(state.subsidiaries.offers)) state.subsidiaries.offers = [];
+  if (!state.board || !Array.isArray(state.board.directors)) state.board = { directors: makeDirectors(), nextMeetingTick: 20, inbox: [], nextInboxTick: 10 };
+  if (!Array.isArray(state.board.inbox)) state.board.inbox = [];
+  if (!state.books) state.books = emptyBooks(1);
+  if (!state.books.cur || !state.books.cur.rev) state.books.cur = { rev: emptyRev(), exp: emptyExp() };
+  if (!state.books.last || !state.books.last.rev) state.books.last = { rev: emptyRev(), exp: emptyExp() };
+  if (!state.lifetime) state.lifetime = { rev: emptyRev(), exp: emptyExp() };
+  for (const k of REV_KEYS) {
+    if (typeof state.books.cur.rev[k] !== 'number') state.books.cur.rev[k] = 0;
+    if (typeof state.books.last.rev[k] !== 'number') state.books.last.rev[k] = 0;
+    if (typeof state.lifetime.rev[k] !== 'number') state.lifetime.rev[k] = 0;
+  }
+  for (const k of EXP_KEYS) {
+    if (typeof state.books.cur.exp[k] !== 'number') state.books.cur.exp[k] = 0;
+    if (typeof state.books.last.exp[k] !== 'number') state.books.last.exp[k] = 0;
+    if (typeof state.lifetime.exp[k] !== 'number') state.lifetime.exp[k] = 0;
+  }
+  if (!Array.isArray(state.stocks) || !state.stocks.length) state.stocks = defaultStocks();
+  if (!state.portfolio) state.portfolio = {};
+  if (!state.portfolioCost) state.portfolioCost = {};
+  if (!state.news || !state.news.effect) state.news = { index: 0, effect: { ...NEWS[0] }, ticksLeft: 5, history: [{ ...NEWS[0], day: state.day || 1 }] };
+  if (!Array.isArray(state.news.history)) state.news.history = [];
+  if (!state.group) state.group = { joined: false, favorited: false, installed: false };
+  if (state.group.invited && !state.group.installed) state.group.installed = true;
+  if (typeof state.group.installed !== 'boolean') state.group.installed = false;
+  if (!state.boost) state.boost = { perm: 0, temp: 0, tempTicks: 0 };
+  if (!state.bank) state.bank = { debt: 0, savings: 0 };
+  if (!state.stats) state.stats = { upgrades: 0, contractsDone: 0, ipos: 0, bestNetWorth: 0, startupEarned: 0, totalTicks: 0, founderPoints: 0 };
+  if (typeof state.baseSlots !== 'number') state.baseSlots = 12;
+  if (typeof state.legacy !== 'number') state.legacy = 0;
+  if (!state.megaprojects) state.megaprojects = { satellite: 0, deepSea: 0, fusion: 0, arcology: 0 };
+  if (!Array.isArray(state.leaderboard) || !state.leaderboard.length) state.leaderboard = makeLeaderboard();
+  if (!state.settings) state.settings = { speed: 1 };
+  if (!state.flags) state.flags = { sandbox: false, welcomed: false };
+  if (!Array.isArray(state.log)) state.log = [];
+  for (const d of state.board.directors) if (!d.request) d.request = makeRequestFor(d);
+  if (!state.contracts.offers.length) {
+    for (let i = 0; i < 3; i++) {
+      const offer = makeOffer();
+      if (!offer) break;
+      state.contracts.offers.push(offer);
+    }
+  }
+  if (!state.startups.pitches.length) for (let i = 0; i < 2; i++) state.startups.pitches.push(makePitch());
+}
+
+function loadState() {
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) saved = JSON.parse(raw);
+  } catch (e) { saved = null; }
+  if (!saved) {
+    state = defaultState();
+    initNewGame();
+    return;
+  }
+  state = mergeDefaults(defaultState(), saved);
+  normalizeState();
+
+  const speed = state.settings.speed || 1;
+  const elapsed = Math.max(0, Date.now() - (state.lastSave || Date.now()));
+  const offlineTicks = Math.min(720, Math.floor(elapsed / (TICK_MS / speed)));
+  if (offlineTicks >= 2 && state.lastProfit > 0) {
+    const gain = state.lastProfit * offlineTicks * 0.5;
+    state.cash += gain;
+    state.day += offlineTicks;
+    state.stats.totalTicks += offlineTicks;
+    state.flags.offlineGain = gain;
+    state.flags.offlineTicks = offlineTicks;
+    logEvent(`Back online after ${offlineTicks} ticks — offline earnings ${money(gain)}.`);
+  }
+  state.lastProfit = forecast().net;
+  nextTickAt = Date.now() + TICK_MS / (state.settings.speed || 1);
+}
+
+function resetGame() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+  location.reload();
+}
+
+/* ---------------- Net worth & assets ---------------- */
+function businessAssetValue(b) { return (b.invested || 0) * 0.7; }
+function portfolioValue() {
+  return Object.entries(state.portfolio).reduce((sum, [id, qty]) => {
+    const s = state.stocks.find(x => x.id === id);
+    return sum + (s ? s.price * qty : 0);
+  }, 0);
+}
+function startupValue() {
+  return state.startups.stakes.reduce((sum, s) => {
+    const p = s.ipoTicks ? clamp(1 - s.ticksLeft / s.ipoTicks, 0, 1) : 0;
+    return sum + s.invested + (s.invested * s.multiple - s.invested) * p;
+  }, 0);
+}
+function subsidiaryValue() {
+  return state.subsidiaries.list.reduce((s, x) => s + x.value, 0);
+}
+function businessAssets() {
+  return state.businesses.reduce((s, b) => s + businessAssetValue(b), 0);
+}
+function netWorth() {
+  return state.cash + businessAssets() + portfolioValue() + state.bank.savings + startupValue() + subsidiaryValue() - state.bank.debt;
+}
+function groupProfit() {
+  return forecast().net + state.subsidiaries.list.reduce((s, x) => s + x.profit, 0);
+}
+
+/* ---------------- Multipliers ---------------- */
+function levelMult(level) { return Math.pow(1.45, Math.max(0, level - 1)); }
+function businessSlots() { return state.baseSlots + 4 * (state.research.slots || 0); }
+function contractSlots() { return 3 + (state.contracts.extraSlots || 0); }
+function startupSlots() { return 4 + (state.research.startup || 0) + (state.startups.extraSlots || 0); }
+function subsidiarySlots() { return state.subsidiaries.slots || 5; }
+
+function boardPerkActive() {
+  return state.board.directors.length === 4 && state.board.directors.every(d => d.mood >= 70);
+}
+function globalIncomeMult() {
+  let m = 1;
+  m *= 1 + 0.06 * (state.research.efficiency || 0);
+  m *= 1 + 0.1 * ((state.group.joined ? 1 : 0) + (state.group.favorited ? 1 : 0) + (state.group.installed ? 1 : 0));
+  if (state.vip) m *= 1.2;
+  m *= 1 + 0.1 * (state.boost.perm || 0);
+  if ((state.boost.tempTicks || 0) > 0) m *= 1 + (state.boost.temp || 0);
+  m *= 1 + 0.02 * (state.legacy || 0);
+  if (boardPerkActive()) m *= 1.05;
+  return m;
+}
+function taxRate() {
+  return Math.max(0.05, (REGIONS[HQ_REGION].tax) - 0.015 * (state.research.tax || 0));
+}
+
+/* ---------------- News ---------------- */
+function newsEffect() { return state.news && state.news.effect ? state.news.effect : null; }
+function newsDemandPct(industry, region) {
+  const e = newsEffect();
+  if (!e || e.kind !== 'demand' || e.industry !== industry) return 0;
+  if (e.region && region && e.region !== region) return 0;
+  return e.value || 0;
+}
+function newsProfitPct(industry) {
+  const e = newsEffect();
+  return e && e.kind === 'profit' && e.industry === industry ? (e.value || 0) : 0;
+}
+function newsMaterialPct(industry) {
+  const e = newsEffect();
+  return e && e.kind === 'material' && e.industry === industry ? (e.value || 0) : 0;
+}
+function newsContractPct() {
+  const e = newsEffect();
+  return e && e.kind === 'contract' ? (e.value || 0) : 0;
+}
+
+/* ---------------- Business math ---------------- */
+function typeCount(typeId) { return state.businesses.filter(b => b.typeId === typeId).length; }
+function businessCost(typeId, regionId) {
+  const t = TYPE_BY_ID[typeId];
+  if (!t) return Infinity;
+  return t.cost * Math.pow(1.055, typeCount(typeId)) * (REGIONS[regionId] || REGIONS.na).cost;
+}
+function upgradeCost(b) {
+  const t = TYPE_BY_ID[b.typeId];
+  if (!t) return Infinity;
+  return t.cost * 0.55 * Math.pow(1.8, b.level - 1) * (REGIONS[b.region] || REGIONS.na).cost;
+}
+function sellValue(b) { return (b.invested || 0) * 0.6; }
+function bizWage(b) {
+  const t = TYPE_BY_ID[b.typeId];
+  const r = REGIONS[b.region] || REGIONS.na;
+  return t.wage * levelMult(b.level) * r.wage * (1 - 0.04 * (state.megaprojects.fusion || 0));
+}
+function bizOutput(b) {
+  const t = TYPE_BY_ID[b.typeId];
+  if (!t || !t.units) return 0;
+  return t.units * levelMult(b.level) * (REGIONS[b.region] || REGIONS.na).mult * (1 + 0.08 * (state.research.output || 0));
+}
+function bizCapacity(b) {
+  const t = TYPE_BY_ID[b.typeId];
+  if (!t || !t.units) return 0;
+  const r = REGIONS[b.region] || REGIONS.na;
+  return t.units * levelMult(b.level) * r.mult
+    * (1 + 0.08 * (state.research.demand || 0))
+    * (1 + 0.05 * (state.megaprojects.satellite || 0))
+    * (1 + newsDemandPct(t.industry, b.region));
+}
+function serviceProfit(b) {
+  const t = TYPE_BY_ID[b.typeId];
+  if (!t || !t.profit) return 0;
+  const r = REGIONS[b.region] || REGIONS.na;
+  let p = t.profit * levelMult(b.level) * r.mult * (1 + newsProfitPct(t.industry));
+  if (t.industry === 'realEstate') p *= 1 + 0.08 * (state.megaprojects.arcology || 0);
+  return p;
+}
+function materialCost(industryId) {
+  const ind = INDUSTRIES[industryId];
+  let m = ind.material;
+  m *= 1 + newsMaterialPct(industryId);
+  m *= 1 - 0.05 * (state.megaprojects.deepSea || 0);
+  return m;
+}
+function isIndustryUnlocked(id) {
+  const threshold = INDUSTRY_UNLOCKS[id] || 0;
+  return netWorth() >= threshold;
+}
+
+/* ---------------- Industry summary ---------------- */
+function industryStats(id) {
+  const biz = state.businesses.filter(b => b.industry === id);
+  const factories = biz.filter(b => b.kind === 'factory');
+  const stores = biz.filter(b => b.kind === 'store');
+  const services = biz.filter(b => b.kind !== 'factory' && b.kind !== 'store');
+  const production = factories.reduce((s, b) => s + bizOutput(b), 0);
+  const capacity = stores.reduce((s, b) => s + bizCapacity(b), 0);
+  const wages = biz.reduce((s, b) => s + bizWage(b), 0);
+  const serviceRevenue = services.reduce((s, b) => s + serviceProfit(b), 0);
+  return { id, biz, factories, stores, services, production, capacity, wages, serviceRevenue, count: biz.length };
+}
+function allIndustryStats() {
+  const out = {};
+  for (const id of INDUSTRY_IDS) out[id] = industryStats(id);
+  return out;
+}
+
+/* ---------------- Contracts ---------------- */
+function planContracts(stats) {
+  const used = {};
+  const deliveries = new Map();
+  const missed = new Map();
+  const revenue = {};
+  for (const c of state.contracts.active) {
+    const st = stats[c.industry] || { production: 0 };
+    const already = used[c.industry] || 0;
+    const avail = Math.max(0, st.production - already);
+    const d = Math.min(c.unitsPerTick, avail);
+    used[c.industry] = already + d;
+    deliveries.set(c.id, d);
+    if (d < c.unitsPerTick) missed.set(c.id, c.unitsPerTick - d);
+    revenue[c.industry] = (revenue[c.industry] || 0) + d * c.price;
+  }
+  return { used, deliveries, missed, revenue };
+}
+
+function settleContracts(plan) {
+  let bonus = 0;
+  for (const c of [...state.contracts.active]) {
+    const d = plan.deliveries.get(c.id) || 0;
+    c.delivered += d;
+    c.revenue += d * c.price;
+    c.ticksLeft -= 1;
+    if (d < c.unitsPerTick) c.missed += c.unitsPerTick - d;
+    const finished = c.ticksLeft <= 0 || c.delivered >= c.unitsTotal;
+    if (finished) {
+      const pctDone = c.unitsTotal ? c.delivered / c.unitsTotal : 1;
+      if (pctDone >= 0.8) {
+        const b = (c.totalValue || 0) * 0.1;
+        bonus += b;
+        c.bonusPaid = b;
+        logEvent(`Contract with ${c.buyer} completed — bonus ${money(b)} paid.`);
+        notify(`Contract completed: ${c.buyer} — +${money(b)} bonus`, 'good');
+      } else {
+        logEvent(`Contract with ${c.buyer} ended short at ${(pctDone * 100).toFixed(0)}%.`);
+      }
+      state.contracts.active = state.contracts.active.filter(x => x.id !== c.id);
+      state.stats.contractsDone += 1;
+    }
+  }
+  return { bonus };
+}
+
+const BUYERS = ['Metro Electronics', 'Sahara Supply Co.', 'Pacific Trading Co.', 'Northgate Retail', 'Vertex Wholesale',
+  'Golden Gate Foods', 'Osaka Distribution', 'Blue Harbor Markets', 'Crown Logistics', 'NovaMart Group',
+  'Evergreen Retail', 'Atlas Import/Export'];
+
+function makeOffer() {
+  // Wholesale buyers only approach you for goods you actually produce.
+  const available = GOODS_INDUSTRIES.filter(id => isIndustryUnlocked(id) && industryStats(id).production > 0);
+  if (!available.length) return null;
+  const industry = pick(available);
+  const ind = INDUSTRIES[industry];
+  const st = industryStats(industry);
+  let unitsPerTick = Math.round(st.production * rnd(0.28, 0.55));
+  unitsPerTick = clamp(unitsPerTick, 1, 2500000);
+  const ticks = Math.round(rnd(20, 40));
+  const price = ind.price * rnd(1.1, 1.5);
+  const unitsTotal = unitsPerTick * ticks;
+  return {
+    id: uid(), buyer: pick(BUYERS), industry,
+    unitsPerTick, ticks, ticksTotal: ticks, unitsTotal,
+    price, totalValue: unitsTotal * price,
+    bonus: unitsTotal * price * 0.1,
+    penalty: price * 0.3,
+    expiresTick: state.tick + 20,
+    createdAt: state.tick
+  };
+}
+
+function maybeOffers() {
+  if (state.tick < (state.contracts.nextOffersTick || 0)) return;
+  state.contracts.offers = state.contracts.offers.filter(o => (o.expiresTick || 0) > state.tick);
+  let added = 0;
+  for (let i = 0; i < 3; i++) {
+    if (state.contracts.offers.length >= 5) break;
+    const offer = makeOffer();
+    if (!offer) break;
+    state.contracts.offers.push(offer);
+    added++;
+  }
+  // Without production, check again soon instead of waiting a full cycle.
+  state.contracts.nextOffersTick = state.tick + (added ? 25 : 10);
+  if (added) logEvent('New wholesale contract offers arrived.');
+}
+
+function acceptContract(id) {
+  const offer = state.contracts.offers.find(o => o.id === id);
+  if (!offer) return;
+  if (state.contracts.active.length >= contractSlots()) { notify('All contract slots are full.', 'bad'); return; }
+  state.contracts.active.push({
+    id: offer.id, buyer: offer.buyer, industry: offer.industry,
+    unitsPerTick: offer.unitsPerTick, unitsTotal: offer.unitsTotal,
+    ticksLeft: offer.ticks, price: offer.price, delivered: 0, missed: 0, revenue: 0,
+    penalty: offer.penalty, totalValue: offer.totalValue, expiresTick: offer.expiresTick
+  });
+  state.contracts.offers = state.contracts.offers.filter(o => o.id !== id);
+  logEvent(`Signed wholesale contract with ${offer.buyer}.`);
+  notify(`Contract signed: ${offer.buyer}`, 'good');
+  save(); refreshUI();
+}
+
+function cancelContract(id) {
+  const c = state.contracts.active.find(x => x.id === id);
+  if (!c) return;
+  state.contracts.active = state.contracts.active.filter(x => x.id !== id);
+  logEvent(`Cancelled contract with ${c.buyer}. Missed units still count against the books.`);
+  notify('Contract cancelled.', 'bad');
+  save(); refreshUI();
+}
+
+/* ---------------- Economy ---------------- */
+function computeEconomy(stats, plan) {
+  const rev = emptyRev();
+  const exp = emptyExp();
+  const industries = {};
+  const g = globalIncomeMult();
+
+  for (const id of INDUSTRY_IDS) {
+    const ind = INDUSTRIES[id];
+    const st = stats[id] || industryStats(id);
+    const row = { revenue: 0, cost: 0, profit: 0, production: st.production, capacity: st.capacity, wages: st.wages, used: 0, ownSold: 0, marketSold: 0, surplus: 0, retailRev: 0, wholesaleRev: 0, contractRevenue: 0 };
+    if (ind.goods) {
+      const used = Math.min(st.production, plan.used[id] || 0);
+      const remaining = Math.max(0, st.production - used);
+      const ownSold = Math.min(st.capacity, remaining);
+      const marketSold = Math.max(0, st.capacity - ownSold);
+      const surplus = Math.max(0, remaining - ownSold);
+      const mat = materialCost(id);
+      const price = ind.price;
+      const retailRev = (ownSold + marketSold) * price * g;
+      const wholesaleRev = surplus * mat * 1.25 * g;
+      const contractRev = (plan.revenue[id] || 0) * (1 + 0.1 * (state.research.contracts || 0)) * (1 + newsContractPct()) * g;
+      const matCost = st.production * mat;
+      const stockCost = marketSold * mat * 1.8;
+      const wageCost = st.wages;
+      const upkeep = st.wages * 0.06;
+      row.used = used;
+      row.ownSold = ownSold;
+      row.marketSold = marketSold;
+      row.surplus = surplus;
+      row.retailRev = retailRev;
+      row.wholesaleRev = wholesaleRev;
+      row.contractRevenue = contractRev;
+      row.revenue = retailRev + wholesaleRev + contractRev;
+      row.cost = matCost + stockCost + wageCost + upkeep;
+      row.profit = row.revenue - row.cost;
+      rev.retail += retailRev;
+      rev.wholesale += wholesaleRev;
+      rev.contracts += contractRev;
+      exp.materials += matCost;
+      exp.stock += stockCost;
+      exp.wages += wageCost;
+      exp.upkeep += upkeep;
+    } else {
+      const serviceRev = st.serviceRevenue * g;
+      const wageCost = st.wages;
+      const upkeep = st.wages * 0.06;
+      row.revenue = serviceRev;
+      row.cost = wageCost + upkeep;
+      row.profit = serviceRev - wageCost - upkeep;
+      if (id === 'media') rev.media += serviceRev;
+      else if (id === 'realEstate') rev.rent += serviceRev;
+      else if (id === 'retail') rev.retail += serviceRev;
+      else rev.services += serviceRev;
+      exp.wages += wageCost;
+      exp.upkeep += upkeep;
+    }
+    industries[id] = row;
+  }
+
+  // missed contract units
+  for (const c of state.contracts.active) {
+    const miss = plan.missed.get(c.id) || 0;
+    if (miss > 0) exp.penalties += miss * (c.penalty || 0);
+  }
+
+  // subsidiaries
+  const subProfit = state.subsidiaries.list.reduce((s, x) => s + x.profit, 0) * g;
+  rev.subsidiaries += subProfit;
+
+  // investments: stock dividends + savings interest
+  let dividends = 0;
+  for (const [id, qty] of Object.entries(state.portfolio)) {
+    const s = state.stocks.find(x => x.id === id);
+    if (s) dividends += qty * s.price * s.div;
+  }
+  const savingsInterest = state.bank.savings * 0.0024 / 360;
+  rev.investment += dividends + savingsInterest;
+
+  // debt interest
+  const debtInterest = state.bank.debt * 0.0008;
+  exp.interest += debtInterest;
+
+  // public company dividends
+  if (state.public && state.sharePrice > 0) {
+    exp.dividends += state.sharePrice * state.sharesOutstanding * 0.0002;
+  }
+
+  const gross = totalRev({ rev, exp }) - totalExp({ rev, exp });
+  const tax = Math.max(0, gross) * taxRate();
+  exp.tax += tax;
+  const net = gross - tax;
+
+  return { rev, exp, gross, tax, net, industries, globalMult: g, taxRate: taxRate() };
+}
+
+function forecast() {
+  const stats = allIndustryStats();
+  const plan = planContracts(stats);
+  return computeEconomy(stats, plan);
+}
+
+/* ---------------- Books ---------------- */
+function addBooks(econ) {
+  for (const k of REV_KEYS) {
+    state.books.cur.rev[k] += econ.rev[k] || 0;
+    state.lifetime.rev[k] += econ.rev[k] || 0;
+  }
+  for (const k of EXP_KEYS) {
+    state.books.cur.exp[k] += econ.exp[k] || 0;
+    state.lifetime.exp[k] += econ.exp[k] || 0;
+  }
+  state.books.day += 1;
+  if (state.books.day > 30) rollMonth();
+}
+function rollMonth() {
+  state.books.last = {
+    rev: { ...state.books.cur.rev },
+    exp: { ...state.books.cur.exp }
+  };
+  state.books.cur = { rev: emptyRev(), exp: emptyExp() };
+  state.books.month += 1;
+  state.books.day = 1;
+}
+
+/* ---------------- Tick ---------------- */
+function runTick(silent = false) {
+  state.tick += 1;
+  state.day += 1;
+  state.stats.totalTicks += 1;
+
+  const stats = allIndustryStats();
+  const plan = planContracts(stats);
+  const econ = computeEconomy(stats, plan);
+  const settled = settleContracts(plan);
+  if (settled.bonus > 0) {
+    econ.rev.contracts += settled.bonus;
+    econ.gross += settled.bonus;
+    econ.net += settled.bonus;
+  }
+
+  state.cash += econ.net;
+  addBooks(econ);
+  state.lastEcon = econ;
+
+  if ((state.boost.tempTicks || 0) > 0) state.boost.tempTicks -= 1;
+  advanceNews();
+  advanceBoard();
+  advanceStartups();
+  advanceSubsidiaries();
+  advanceStocks();
+  maybeOffers();
+  maybePitches();
+  advanceLeaderboard();
+  checkUnlocks();
+
+  const nw = netWorth();
+  if (nw > (state.stats.bestNetWorth || 0)) state.stats.bestNetWorth = nw;
+  if (nw >= state.subsidiaries.nextSlotNetWorth && state.subsidiaries.slots < 8) {
+    state.subsidiaries.slots += 1;
+    state.subsidiaries.nextSlotNetWorth *= 4;
+    notify(`New subsidiary slot unlocked (${state.subsidiaries.slots}).`, 'good');
+    logEvent('Group crossed a net worth milestone — new subsidiary slot opened.');
+  }
+
+  state.lastProfit = forecast().net;
+  save();
+  if (!silent) refreshUI();
+}
+
+function advanceNews() {
+  state.news.ticksLeft = (state.news.ticksLeft || 0) - 1;
+  if (state.news.ticksLeft <= 0) {
+    let next = state.news.index;
+    for (let i = 0; i < 8 && next === state.news.index; i++) next = Math.floor(Math.random() * NEWS.length);
+    state.news.index = next;
+    state.news.effect = { ...NEWS[next] };
+    state.news.ticksLeft = 5;
+    state.news.history.unshift({ ...NEWS[next], day: state.day });
+    state.news.history = state.news.history.slice(0, 10);
+  }
+}
+
+/* ---------------- Board ---------------- */
+function storeCount() { return state.businesses.filter(b => b.kind === 'store').length; }
+function maybeProfit() { return Math.max(1, state.lastProfit || forecast().net); }
+
+function makeRequestFor(director) {
+  const nw = netWorth();
+  const profit = maybeProfit();
+  const options = director.id === 'growth' ? ['stores', 'upgrades', 'profit']
+    : director.id === 'finance' ? ['netWorth', 'profit', 'upgrades']
+    : director.id === 'brand' ? ['contracts', 'upgrades', 'stores']
+    : ['netWorth', 'subsidiaries', 'profit'];
+  const type = pick(options);
+  if (type === 'netWorth') {
+    const target = Math.max(nw * 1.06, nw + 1e6);
+    return { type, target, baseline: nw, desc: `Grow group net worth to ${money(target)}` };
+  }
+  if (type === 'profit') {
+    const target = Math.max(profit * 1.12, profit + 500);
+    return { type, target, baseline: profit, desc: `Reach ${money(target)} profit / tick` };
+  }
+  if (type === 'upgrades') {
+    const target = 3;
+    return { type, target, baseline: state.stats.upgrades, desc: `Upgrade ${target} businesses` };
+  }
+  if (type === 'stores') {
+    const target = storeCount() + 2;
+    return { type, target, baseline: storeCount(), desc: `Own ${target} stores` };
+  }
+  if (type === 'contracts') {
+    const target = 2;
+    return { type, target, baseline: state.stats.contractsDone, desc: `Complete ${target} contracts` };
+  }
+  const target = state.subsidiaries.list.length + 1;
+  return { type, baseline: state.subsidiaries.list.length, target, desc: `Found ${target} subsidiaries` };
+}
+
+function assignAllBoardRequests() {
+  for (const d of state.board.directors) d.request = makeRequestFor(d);
+}
+
+function requestProgress(director) {
+  const r = director.request;
+  if (!r) return 0;
+  if (r.type === 'netWorth') return clamp(netWorth() / r.target, 0, 1);
+  if (r.type === 'profit') return clamp(maybeProfit() / r.target, 0, 1);
+  if (r.type === 'upgrades') return clamp((state.stats.upgrades - r.baseline) / r.target, 0, 1);
+  if (r.type === 'stores') return clamp(storeCount() / r.target, 0, 1);
+  if (r.type === 'contracts') return clamp((state.stats.contractsDone - r.baseline) / r.target, 0, 1);
+  if (r.type === 'subsidiaries') return clamp(state.subsidiaries.list.length / r.target, 0, 1);
+  return 0;
+}
+
+function advanceBoard() {
+  // inbox expiry
+  state.board.inbox = state.board.inbox.filter(c => c.expiresTick > state.tick);
+  if (state.tick >= (state.board.nextInboxTick || 0) && state.board.inbox.length === 0) {
+    state.board.inbox.push(makeInboxCard());
+    state.board.nextInboxTick = state.tick + 8;
+  }
+  if (state.tick < (state.board.nextMeetingTick || 0)) return;
+
+  let bonus = 0;
+  let met = 0;
+  for (const d of state.board.directors) {
+    const p = requestProgress(d);
+    if (p >= 1) {
+      d.mood = clamp(d.mood + 18, 0, 100);
+      bonus += Math.max(0, state.lastProfit) * 0.5;
+      met++;
+    } else {
+      d.mood = clamp(d.mood - 8, 0, 100);
+    }
+    d.request = makeRequestFor(d);
+  }
+  if (bonus > 0) {
+    state.cash += bonus;
+    state.books.cur.rev.investment += bonus;
+    state.lifetime.rev.investment += bonus;
+    logEvent(`Board meeting: ${met}/4 requests met — CEO bonus ${money(bonus)}.`);
+    notify(`Board meeting: ${met}/4 requests met. +${money(bonus)}`, met >= 2 ? 'good' : 'bad');
+  } else {
+    logEvent('Board meeting: no requests met. Directors are losing patience.');
+    notify('Board meeting: no requests met.', 'bad');
+  }
+  state.board.nextMeetingTick = state.tick + 20;
+}
+
+function makeInboxCard() {
+  const profit = maybeProfit();
+  const nw = Math.max(1, netWorth());
+  const cards = [
+    {
+      title: 'Emergency supplier call',
+      desc: 'A key supplier can guarantee materials for the next month — for a premium. Finance wants to know if it is worth it.',
+      options: [
+        { label: `Pay ${money(profit * 2)}`, kind: 'cashFrac', value: -2, mood: 6 },
+        { label: 'Decline politely', kind: 'none', value: 0, mood: -4 }
+      ]
+    },
+    {
+      title: 'Media opportunity',
+      desc: 'A prime advertising slot is available. Brand thinks it could lift demand across the group.',
+      options: [
+        { label: `Spend ${money(profit)}`, kind: 'cashFrac', value: -1, mood: 4, temp: 0.15, tempTicks: 20 },
+        { label: 'Skip this one', kind: 'none', value: 0, mood: 0 }
+      ]
+    },
+    {
+      title: 'Investor pressure',
+      desc: 'An activist investor offers a short-term cash injection in exchange for a say in strategy.',
+      options: [
+        { label: `Take ${money(profit * 3)}`, kind: 'cashFrac', value: 3, mood: -5 },
+        { label: 'Stay independent', kind: 'none', value: 0, mood: 2 }
+      ]
+    },
+    {
+      title: 'Board offsite',
+      desc: 'A strategy retreat would cost a little, but every director would return aligned.',
+      options: [
+        { label: `Spend ${money(nw * 0.01)}`, kind: 'cashFrac', value: -0.01 * nw / Math.max(1, profit), mood: 10 },
+        { label: 'Cancel the retreat', kind: 'none', value: 0, mood: -2 }
+      ]
+    }
+  ];
+  const c = pick(cards);
+  return { id: uid(), title: c.title, desc: c.desc, options: c.options, expiresTick: state.tick + 6 };
+}
+
+function resolveInbox(id, choice) {
+  const card = state.board.inbox.find(c => c.id === id);
+  if (!card) return;
+  const opt = card.options[choice];
+  if (!opt) return;
+  const profit = maybeProfit();
+  if (opt.kind === 'cashFrac') {
+    const amount = profit * opt.value;
+    state.cash += amount;
+    logEvent(`${card.title}: ${opt.label} (${amount >= 0 ? '+' : ''}${money(amount)}).`);
+  } else {
+    logEvent(`${card.title}: ${opt.label}.`);
+  }
+  if (opt.mood) for (const d of state.board.directors) d.mood = clamp(d.mood + opt.mood, 0, 100);
+  if (opt.temp) {
+    state.boost.temp = Math.max(state.boost.temp || 0, opt.temp);
+    state.boost.tempTicks = Math.max(state.boost.tempTicks || 0, opt.tempTicks || 15);
+  }
+  state.board.inbox = state.board.inbox.filter(c => c.id !== id);
+  save(); refreshUI();
+}
+
+/* ---------------- Startups ---------------- */
+const STARTUP_NAMES = ['VoltLabs', 'VoltDash', 'VertexForge', 'NimbusAI', 'PulseBio', 'Orbitally', 'LumenPay', 'KiteGrid',
+  'SableWorks', 'HelioCompute', 'TerraFold', 'Aster Robotics', 'Drift Health', 'Quanta Foods', 'NeonFreight', 'Aether Cloud'];
+const STARTUP_INDUSTRIES = ['aiSoftware', 'aerospace', 'spaceMining', 'energy', 'pharma', 'retail', 'media', 'realEstate'];
+
+function makePitch() {
+  const nw = netWorth();
+  const cost = Math.max(50000, Math.round(nw * 0.03 / 1000) * 1000);
+  return {
+    id: uid(),
+    name: pick(STARTUP_NAMES),
+    industry: pick(STARTUP_INDUSTRIES),
+    cost,
+    multiple: rnd(1.35, 2.7),
+    ipoTicks: Math.round(rnd(35, 85)),
+    expiresTick: state.tick + 18
+  };
+}
+
+function maybePitches() {
+  if (state.tick < (state.startups.nextPitchTick || 0)) return;
+  state.startups.pitches = state.startups.pitches.filter(p => (p.expiresTick || 0) > state.tick);
+  while (state.startups.pitches.length < 2) state.startups.pitches.push(makePitch());
+  state.startups.nextPitchTick = state.tick + 12;
+}
+
+function buyStake(id) {
+  const p = state.startups.pitches.find(x => x.id === id);
+  if (!p) return;
+  if (state.startups.stakes.length >= startupSlots()) { notify('All startup stake slots are full.', 'bad'); return; }
+  if (state.cash < p.cost) { notify('Not enough cash for this stake.', 'bad'); return; }
+  state.cash -= p.cost;
+  state.startups.stakes.push({
+    id: p.id, name: p.name, industry: p.industry, invested: p.cost,
+    multiple: p.multiple, ipoTicks: p.ipoTicks, ticksLeft: p.ipoTicks,
+    payoutOnIpo: p.cost * p.multiple
+  });
+  state.startups.pitches = state.startups.pitches.filter(x => x.id !== id);
+  logEvent(`Bought a stake in ${p.name} (${industryName(p.industry)}).`);
+  notify(`Stake acquired in ${p.name}.`, 'good');
+  save(); refreshUI();
+}
+
+function partnerBonus(industry) {
+  const count = state.businesses.filter(b => b.industry === industry).length;
+  return 0.1 + (count >= 15 ? 0.1 : 0);
+}
+
+function advanceStartups() {
+  for (const s of [...state.startups.stakes]) {
+    s.ticksLeft -= 1;
+    if (s.ticksLeft <= 0) {
+      const bonus = partnerBonus(s.industry);
+      const payout = s.invested * s.multiple * (1 + bonus);
+      state.cash += payout;
+      state.stats.startupEarned += payout;
+      state.startups.earned += payout;
+      state.books.cur.rev.investment += payout;
+      state.lifetime.rev.investment += payout;
+      state.startups.stakes = state.startups.stakes.filter(x => x.id !== s.id);
+      logEvent(`${s.name} went public — stake returned ${money(payout)}.`);
+      notify(`${s.name} IPO: +${money(payout)}`, 'good');
+    }
+  }
+}
+
+function sellStake(id) {
+  const s = state.startups.stakes.find(x => x.id === id);
+  if (!s) return;
+  const p = s.ipoTicks ? clamp(1 - s.ticksLeft / s.ipoTicks, 0, 1) : 0;
+  const current = s.invested + (s.invested * s.multiple - s.invested) * p;
+  const payout = current * 0.9;
+  state.cash += payout;
+  state.stats.startupEarned += payout;
+  state.startups.earned += payout;
+  state.books.cur.rev.investment += payout;
+  state.lifetime.rev.investment += payout;
+  state.startups.stakes = state.startups.stakes.filter(x => x.id !== id);
+  logEvent(`Sold ${s.name} stake early for ${money(payout)}.`);
+  notify(`Stake sold: +${money(payout)}`, 'good');
+  save(); refreshUI();
+}
+
+/* ---------------- Subsidiaries ---------------- */
+const SUB_NAMES = ['Sunrise Grocers', 'Northline Freight', 'Cedar Health', 'BluePeak Media', 'TerraBuild', 'Pioneer Foods',
+  'Orchid Beauty', 'Summit Logistics', 'Harbor Finance', 'Vista Retail', 'Ironwood Manufacturing', 'Delta Cloud'];
+const SUB_REGIONS = REGION_IDS;
+
+function makeSubOffer() {
+  const nw = Math.max(10e6, netWorth());
+  const price = Math.max(2e6, nw * rnd(0.015, 0.035));
+  return {
+    id: uid(),
+    name: pick(SUB_NAMES),
+    industry: pick(INDUSTRY_IDS),
+    region: pick(SUB_REGIONS),
+    price,
+    profit: price * rnd(0.008, 0.014),
+    expiresTick: state.tick + 30
+  };
+}
+
+function maybeSubOffers() {
+  if (state.tick < (state.subsidiaries.nextOfferTick || 0)) return;
+  state.subsidiaries.offers = state.subsidiaries.offers.filter(o => (o.expiresTick || 0) > state.tick);
+  while (state.subsidiaries.offers.length < 2) state.subsidiaries.offers.push(makeSubOffer());
+  state.subsidiaries.nextOfferTick = state.tick + 25;
+}
+
+function foundSubsidiary() {
+  const cost = Math.max(1000000, state.cash * 0.1);
+  if (state.cash < cost) { notify('Not enough cash to seed a subsidiary.', 'bad'); return; }
+  if (state.subsidiaries.list.length >= subsidiarySlots()) { notify('No subsidiary slots available. Buy a Holding Company upgrade.', 'bad'); return; }
+  const sub = {
+    id: uid(),
+    name: pick(SUB_NAMES),
+    industry: pick(INDUSTRY_IDS),
+    region: pick(SUB_REGIONS),
+    value: cost,
+    profit: cost * 0.012,
+    foundedDay: state.day
+  };
+  state.cash -= cost;
+  state.subsidiaries.list.push(sub);
+  logEvent(`Founded subsidiary ${sub.name} in ${regionName(sub.region)} with ${money(cost)} seed capital.`);
+  notify(`Subsidiary founded: ${sub.name}`, 'good');
+  save(); refreshUI();
+}
+
+function buySubsidiary(id) {
+  const offer = state.subsidiaries.offers.find(o => o.id === id);
+  if (!offer) return;
+  if (state.subsidiaries.list.length >= subsidiarySlots()) { notify('No subsidiary slots available.', 'bad'); return; }
+  if (state.cash < offer.price) { notify('Not enough cash for this acquisition.', 'bad'); return; }
+  state.cash -= offer.price;
+  state.subsidiaries.list.push({
+    id: offer.id, name: offer.name, industry: offer.industry, region: offer.region,
+    value: offer.price, profit: offer.profit, foundedDay: state.day, acquired: true
+  });
+  state.subsidiaries.offers = state.subsidiaries.offers.filter(o => o.id !== id);
+  logEvent(`Acquired ${offer.name} for ${money(offer.price)}.`);
+  notify(`Acquired ${offer.name}.`, 'good');
+  save(); refreshUI();
+}
+
+function advanceSubsidiaries() {
+  for (const s of state.subsidiaries.list) {
+    s.value += s.profit * 0.35;
+    s.profit *= 1.0009;
+  }
+  maybeSubOffers();
+}
+
+/* ---------------- Stocks ---------------- */
+function advanceStocks() {
+  for (const s of state.stocks) {
+    s.prev = s.price;
+    const shock = Math.random() < 0.025 ? rnd(-0.12, 0.14) : 0;
+    s.price = Math.max(1, s.price * (1 + rnd(-0.04, 0.045) + shock));
+  }
+  if (state.public && state.sharePrice > 0) {
+    const eps = state.lastProfit / Math.max(1, netWorth());
+    state.sharePrice = Math.max(0.5, state.sharePrice * (1 + clamp(eps * 1.5, -0.03, 0.05) + rnd(-0.012, 0.012)));
+  }
+}
+
+function buyStock(id, qty) {
+  const s = state.stocks.find(x => x.id === id);
+  qty = Math.floor(qty);
+  if (!s || !qty || qty <= 0) return;
+  const cost = s.price * qty;
+  if (state.cash < cost) { notify('Not enough cash for this trade.', 'bad'); return; }
+  state.cash -= cost;
+  state.portfolio[id] = (state.portfolio[id] || 0) + qty;
+  if (!state.portfolioCost) state.portfolioCost = {};
+  state.portfolioCost[id] = (state.portfolioCost[id] || 0) + cost;
+  logEvent(`Bought ${fmt(qty, 0)} ${s.ticker} shares for ${money(cost)}.`);
+  notify(`Bought ${fmt(qty, 0)} ${s.ticker}.`, 'good');
+  save(); refreshUI();
+}
+
+function sellStock(id, qty) {
+  const s = state.stocks.find(x => x.id === id);
+  const owned = state.portfolio[id] || 0;
+  qty = Math.min(Math.floor(qty), owned);
+  if (!s || qty <= 0) return;
+  const proceeds = s.price * qty;
+  state.cash += proceeds;
+  const avgCost = owned > 0 ? (state.portfolioCost[id] || 0) / owned : 0;
+  state.portfolio[id] = owned - qty;
+  if (!state.portfolioCost) state.portfolioCost = {};
+  if (state.portfolio[id] <= 0) {
+    delete state.portfolio[id];
+    delete state.portfolioCost[id];
+  } else {
+    state.portfolioCost[id] = avgCost * state.portfolio[id];
+  }
+  logEvent(`Sold ${fmt(qty, 0)} ${s.ticker} shares for ${money(proceeds)}.`);
+  notify(`Sold ${fmt(qty, 0)} ${s.ticker}.`, 'good');
+  save(); refreshUI();
+}
+
+function goPublic() {
+  if (state.public) return;
+  const nw = netWorth();
+  if (nw < 1e9) { notify('You need at least $1.00B group net worth to IPO.', 'bad'); return; }
+  const valuation = nw * 1.4;
+  const proceeds = valuation * 0.2;
+  state.cash += proceeds;
+  state.public = true;
+  state.sharesOutstanding = 1e9;
+  state.sharesPlayer = 0.8e9;
+  state.sharePrice = valuation / state.sharesOutstanding;
+  state.ipoProceeds = proceeds;
+  state.stats.ipos += 1;
+  state.books.cur.rev.investment += proceeds;
+  state.lifetime.rev.investment += proceeds;
+  logEvent(`IPO completed at ${money(state.sharePrice, 2)} per share — raised ${money(proceeds)}.`);
+  notify(`IPO complete. Raised ${money(proceeds)}.`, 'good');
+  save(); refreshUI();
+}
+
+/* ---------------- Leaderboard ---------------- */
+function advanceLeaderboard() {
+  for (const x of state.leaderboard) {
+    x.nw *= 1 + 0.00003 + Math.random() * 0.00005;
+  }
+  if (Math.random() < 0.2) {
+    for (const x of state.leaderboard) {
+      if (Math.random() < 0.03) x.subs = clamp(x.subs + (Math.random() < 0.6 ? 1 : -1), 0, 20);
+    }
+  }
+}
+
+function rankInfo() {
+  const nw = netWorth();
+  const sorted = [...state.leaderboard].sort((a, b) => b.nw - a.nw);
+  const above = sorted.filter(x => x.nw > nw).length;
+  const threshold = sorted[49] ? sorted[49].nw : 0;
+  return { rank: above + 1, ranked: above < 50, threshold, sorted, nw };
+}
+
+/* ---------------- Unlocks ---------------- */
+function checkUnlocks() {
+  for (const id of INDUSTRY_IDS) {
+    const threshold = INDUSTRY_UNLOCKS[id] || 0;
+    if (!threshold) continue;
+    const key = 'unlock_' + id;
+    if (netWorth() >= threshold && !state.flags[key]) {
+      state.flags[key] = true;
+      notify(`New industry unlocked: ${INDUSTRIES[id].name}`, 'good');
+      logEvent(`Tech era expanded — ${INDUSTRIES[id].name} unlocked.`);
+    }
+  }
+}
+
+/* ---------------- Purchases ---------------- */
+function buyBusiness(typeId, regionId) {
+  const t = TYPE_BY_ID[typeId];
+  if (!t) return;
+  if (!isIndustryUnlocked(t.industry)) { notify(`${INDUSTRIES[t.industry].name} is still locked.`, 'bad'); return; }
+  if (state.businesses.length >= businessSlots()) { notify('All business slots are full. Research more slots.', 'bad'); return; }
+  const cost = businessCost(typeId, regionId);
+  if (state.cash < cost) { notify('Not enough cash for this purchase.', 'bad'); return; }
+  state.cash -= cost;
+  state.businesses.push({
+    uid: uid(), typeId, industry: t.industry, kind: t.kind, region: regionId,
+    level: 1, invested: cost, boughtDay: state.day
+  });
+  logEvent(`Opened ${t.name} in ${regionName(regionId)} for ${money(cost)}.`);
+  notify(`${t.name} opened in ${regionName(regionId)}.`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+function upgradeBusiness(businessUid) {
+  const b = state.businesses.find(x => x.uid === businessUid);
+  if (!b) return;
+  const cost = upgradeCost(b);
+  if (state.cash < cost) { notify('Not enough cash for this upgrade.', 'bad'); return; }
+  state.cash -= cost;
+  b.level += 1;
+  b.invested += cost;
+  state.stats.upgrades += 1;
+  logEvent(`${TYPE_BY_ID[b.typeId].name} in ${regionName(b.region)} upgraded to Lv ${b.level}.`);
+  notify(`Upgraded to Lv ${b.level}.`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+function sellBusiness(businessUid) {
+  const b = state.businesses.find(x => x.uid === businessUid);
+  if (!b) return;
+  const value = sellValue(b);
+  state.cash += value;
+  state.businesses = state.businesses.filter(x => x.uid !== businessUid);
+  logEvent(`Sold ${TYPE_BY_ID[b.typeId].name} in ${regionName(b.region)} for ${money(value)}.`);
+  notify(`Business sold: +${money(value)}`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+function buyResearch(id) {
+  const r = RESEARCH_BY_ID[id];
+  if (!r) return;
+  const lvl = state.research[id] || 0;
+  if (lvl >= r.max) { notify('This research is already maxed out.', 'bad'); return; }
+  const cost = r.base * Math.pow(r.mult, lvl);
+  if (state.cash < cost) { notify('Not enough cash for this research.', 'bad'); return; }
+  state.cash -= cost;
+  state.research[id] = lvl + 1;
+  logEvent(`Research completed: ${r.name} Lv ${lvl + 1}.`);
+  notify(`${r.name} upgraded to Lv ${lvl + 1}.`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+function buildProject(id) {
+  const p = PROJECT_BY_ID[id];
+  if (!p) return;
+  const lvl = state.megaprojects[id] || 0;
+  if (lvl >= 3) { notify('This megaproject is complete.', 'bad'); return; }
+  const cost = p.costs[lvl];
+  if (state.cash < cost) { notify(`Need ${money(cost - state.cash)} more cash.`, 'bad'); return; }
+  state.cash -= cost;
+  state.megaprojects[id] = lvl + 1;
+  state.legacy += 1;
+  logEvent(`Megaproject built: ${p.name} Lv ${lvl + 1}. Legacy +1.`);
+  notify(`${p.name} built. Legacy +1.`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+/* ---------------- Bank ---------------- */
+function creditLimit() { return Math.max(0, netWorth() * 0.8 - state.bank.debt); }
+
+function bankBorrow(pct) {
+  const limit = creditLimit();
+  const amount = pct === 'max' ? limit : limit * (pct / 100);
+  if (amount <= 0) { notify('No credit available.', 'bad'); return; }
+  state.bank.debt += amount;
+  state.cash += amount;
+  logEvent(`Borrowed ${money(amount)} from the corporate bank.`);
+  notify(`Borrowed ${money(amount)}.`, 'good');
+  save(); refreshUI();
+}
+function bankRepay(pct) {
+  const amount = pct === 'all' ? state.bank.debt : Math.min(state.bank.debt, state.cash * (pct / 100));
+  if (amount <= 0) { notify('Nothing to repay.', 'bad'); return; }
+  state.bank.debt -= amount;
+  state.cash -= amount;
+  logEvent(`Repaid ${money(amount)} of bank debt.`);
+  notify(`Repaid ${money(amount)}.`, 'good');
+  save(); refreshUI();
+}
+function bankSave(pct) {
+  const amount = pct === 'all' ? state.cash : state.cash * (pct / 100);
+  if (amount <= 0) { notify('No cash to save.', 'bad'); return; }
+  state.cash -= amount;
+  state.bank.savings += amount;
+  logEvent(`Moved ${money(amount)} into savings.`);
+  notify(`Saved ${money(amount)}.`, 'good');
+  save(); refreshUI();
+}
+function bankWithdraw(pct) {
+  const amount = pct === 'all' ? state.bank.savings : state.bank.savings * (pct / 100);
+  if (amount <= 0) { notify('No savings to withdraw.', 'bad'); return; }
+  state.bank.savings -= amount;
+  state.cash += amount;
+  logEvent(`Withdrew ${money(amount)} from savings.`);
+  notify(`Withdrew ${money(amount)}.`, 'good');
+  save(); refreshUI();
+}
+
+/* ---------------- Shop / group / daily ---------------- */
+function shopCost(item) {
+  const nw = Math.max(1, netWorth());
+  if (item === 'vip') return Math.max(5e6, nw * 0.08);
+  if (item === 'income') return Math.max(2e6, nw * 0.12);
+  if (item === 'contract') return Math.max(1e6, nw * 0.1);
+  if (item === 'startup') return Math.max(1e6, nw * 0.1);
+  return 0;
+}
+function shopBuy(item) {
+  if (item === 'vip') {
+    if (state.vip) return;
+    const cost = shopCost(item);
+    if (state.cash < cost) { notify('Not enough cash for VIP.', 'bad'); return; }
+    state.cash -= cost; state.vip = true;
+    logEvent('VIP activated — +20% income permanently.');
+    notify('VIP activated: +20% income.', 'good');
+  } else if (item === 'income') {
+    if (state.boost.perm >= 0.3) { notify('Permanent income boost is maxed.', 'bad'); return; }
+    const cost = shopCost(item);
+    if (state.cash < cost) { notify('Not enough cash for this boost.', 'bad'); return; }
+    state.cash -= cost; state.boost.perm = Math.round((state.boost.perm + 0.1) * 100) / 100;
+    logEvent('Permanent income boost purchased: +10%.');
+    notify('+10% permanent income.', 'good');
+  } else if (item === 'contract') {
+    if ((state.contracts.extraSlots || 0) >= 2) { notify('Contract slots are maxed.', 'bad'); return; }
+    const cost = shopCost(item);
+    if (state.cash < cost) { notify('Not enough cash.', 'bad'); return; }
+    state.cash -= cost; state.contracts.extraSlots = (state.contracts.extraSlots || 0) + 1;
+    logEvent('Extra contract slot purchased.');
+    notify('+1 contract slot.', 'good');
+  } else if (item === 'startup') {
+    if ((state.startups.extraSlots || 0) >= 2) { notify('Startup slots are maxed.', 'bad'); return; }
+    const cost = shopCost(item);
+    if (state.cash < cost) { notify('Not enough cash.', 'bad'); return; }
+    state.cash -= cost; state.startups.extraSlots = (state.startups.extraSlots || 0) + 1;
+    logEvent('Extra startup stake slot purchased.');
+    notify('+1 startup stake slot.', 'good');
+  }
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+function joinGroup(key) {
+  if (state.group[key]) return;
+  state.group[key] = true;
+  const labels = { joined: 'Joined the group', favorited: 'Favorited the game', installed: 'Installed the app' };
+  logEvent(`${labels[key]} — +10% income.`);
+  notify(`${labels[key]}: +10% income.`, 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+function markInstalled(silent = false) {
+  if (state.group.installed) return;
+  state.group.installed = true;
+  logEvent('App installed on this device — +10% income perk unlocked.');
+  if (!silent) notify('App installed: +10% income.', 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+function claimFreeReward() {
+  if (state.tick < (state.freeRewardTick || 0)) { notify('Free reward is on cooldown.', 'bad'); return; }
+  const gain = Math.max(10000, Math.abs(state.lastProfit) * 5);
+  state.cash += gain;
+  state.boost.temp = 0.1;
+  state.boost.tempTicks = 20;
+  state.freeRewardTick = state.tick + 60;
+  state.books.cur.rev.investment += gain;
+  state.lifetime.rev.investment += gain;
+  logEvent(`Free reward claimed: ${money(gain)} and +10% income for 20 ticks.`);
+  notify(`Free reward: +${money(gain)} and +10% income (20 ticks).`, 'good');
+  save(); refreshUI();
+}
+function claimDaily() {
+  if (Date.now() < state.dailyBonusAt) { notify('Daily bonus is not ready yet.', 'bad'); return; }
+  const reward = Math.max(50000, Math.abs(state.lastProfit) * 10, netWorth() * 0.01);
+  state.cash += reward;
+  state.dailyBonusAt = Date.now() + 24 * 3600 * 1000;
+  state.books.cur.rev.investment += reward;
+  state.lifetime.rev.investment += reward;
+  logEvent(`Daily bonus claimed: ${money(reward)}.`);
+  notify(`Daily bonus: +${money(reward)}`, 'good');
+  save(); refreshUI();
+}
+function sandboxBoost() {
+  state.cash += 10e12;
+  state.flags.sandbox = true;
+  for (const id of INDUSTRY_IDS) state.flags['unlock_' + id] = true;
+  logEvent('Sandbox boost applied: +$10.00T and all industries unlocked.');
+  notify('Sandbox: +$10.00T cash, all industries unlocked.', 'good');
+  state.lastProfit = forecast().net;
+  save(); refreshUI();
+}
+
+</script>
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — views (HTML renderers)
+   ========================================================= */
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function vPill(text, cls = '') { return `<span class="pill ${cls}">${esc(text)}</span>`; }
+function vBar(p, cls = '') {
+  return `<div class="progress"><div class="bar-fill ${cls}" style="width:${clamp(p * 100, 0, 100).toFixed(1)}%"></div></div>`;
+}
+function vHead(eyebrow, title, sub, actions = '') {
+  return `<div class="page-head">
+    <div>
+      <p class="eyebrow">${esc(eyebrow)}</p>
+      <h1 class="page-title">${title}</h1>
+      ${sub ? `<p class="page-sub">${sub}</p>` : ''}
+    </div>
+    ${actions ? `<div class="page-actions">${actions}</div>` : ''}
+  </div>`;
+}
+function vKpi(label, value, delta = '', cls = '') {
+  return `<div class="kpi">
+    <div class="kpi-label">${esc(label)}</div>
+    <div class="kpi-value ${cls}">${value}</div>
+    ${delta ? `<div class="kpi-delta">${delta}</div>` : ''}
+  </div>`;
+}
+function vEmpty(icon, text) {
+  return `<div class="empty"><span class="big">${icon}</span>${esc(text)}</div>`;
+}
+function vCardHead(title, sub = '', right = '') {
+  return `<div class="card-head"><div><p class="card-title">${esc(title)}</p>${sub ? `<p class="card-sub">${sub}</p>` : ''}</div>${right}</div>`;
+}
+function cooldownText() {
+  const d = state.dailyBonusAt - Date.now();
+  if (d <= 0) return 'Ready now';
+  const h = Math.floor(d / 3600000), m = Math.floor((d % 3600000) / 60000);
+  return `Ready in ${h}h ${m}m`;
+}
+function speedFactor() { return state.settings.speed || 1; }
+
+/* ---------------- nav ---------------- */
+const NAV = [
+  {
+    section: 'Group', items: [
+      { id: 'overview', label: 'Overview', icon: '📊' },
+      { id: 'businesses', label: 'Businesses', icon: '🏢', tag: () => `${state.businesses.length}/${businessSlots()}` },
+      { id: 'industries', label: 'Supply Chain', icon: '🔗' },
+      { id: 'contracts', label: 'Contracts', icon: '📦', tag: () => `${state.contracts.active.length}/${contractSlots()}` }
+    ]
+  },
+  {
+    section: 'Capital', items: [
+      { id: 'market', label: 'Stock Market', icon: '📈' },
+      { id: 'bank', label: 'Bank', icon: '🏦' },
+      { id: 'finance', label: 'Financials', icon: '🧾' }
+    ]
+  },
+  {
+    section: 'Growth', items: [
+      { id: 'research', label: 'R&D Lab', icon: '🔬' },
+      { id: 'subsidiaries', label: 'Subsidiaries', icon: '🏛️', tag: () => `${state.subsidiaries.list.length}/${subsidiarySlots()}` },
+      { id: 'startups', label: 'Startups', icon: '🚀', tag: () => `${state.startups.stakes.length}/${startupSlots()}` }
+    ]
+  },
+  {
+    section: 'Boardroom', items: [
+      { id: 'board', label: 'Boardroom', icon: '👔', tag: () => (state.board.inbox.length ? '●' : '') },
+      { id: 'leaderboard', label: 'Leaderboard', icon: '🏆' },
+      { id: 'group', label: 'Group & Rewards', icon: '🎁' },
+      { id: 'settings', label: 'Settings', icon: '⚙️' }
+    ]
+  }
+];
+
+/* =========================================================
+   OVERVIEW
+   ========================================================= */
+function renderOverview() {
+  const econ = forecast();
+  const nw = netWorth();
+  const rank = rankInfo();
+  const profit = econ.net;
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'Good morning, CEO' : hour < 18 ? 'Good afternoon, CEO' : 'Good evening, CEO';
+  const topIndustries = INDUSTRY_IDS
+    .filter(id => econ.industries[id].revenue || econ.industries[id].cost || state.businesses.some(b => b.industry === id))
+    .sort((a, b) => (econ.industries[b].profit) - (econ.industries[a].profit))
+    .slice(0, 7);
+
+  const industriesTable = topIndustries.length ? `
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Industry</th><th class="num">Production</th><th class="num">Capacity</th><th class="num">Profit / tick</th><th></th></tr></thead>
+        <tbody>
+        ${topIndustries.map(id => {
+          const r = econ.industries[id];
+          const st = industryStats(id);
+          const util = st.production > 0 ? clamp(st.capacity / st.production, 0, 1) : 0;
+          return `<tr>
+            <td><div class="row"><span class="icon-square sm">${INDUSTRIES[id].icon}</span><div><div class="row-main">${esc(INDUSTRIES[id].name)}</div><div class="row-sub">${st.count} sites</div></div></div></td>
+            <td class="num">${fmt(st.production, 0)}</td>
+            <td class="num">${fmt(st.capacity, 0)}</td>
+            <td class="num ${r.profit >= 0 ? 'lime' : 'red'}">${money(r.profit)}</td>
+            <td class="num"><div style="width:70px">${vBar(util)}</div></td>
+          </tr>`;
+        }).join('')}
+        </tbody>
+      </table>
+    </div>` : vEmpty('🏭', 'No businesses yet. Open your first site to start earning.');
+
+  const offers = state.contracts.offers.slice(0, 3);
+  const activeContracts = state.contracts.active;
+
+  return `
+  ${vHead('Group overview', `${greet.split(',')[0]}, <span class="thin">${esc(greet.split(', ')[1] || 'CEO')}</span>`,
+    `You run <b>${esc(state.company)}</b> from Asia-Pacific HQ. Day ${state.day} of the fiscal year.`,
+    `<button class="btn primary" data-nav="businesses">＋ Open a business</button>
+     <button class="btn" data-nav="contracts">Review contracts</button>
+     <button class="btn ghost" data-act="tick">Advance tick</button>`)}
+
+  <div class="hero-strip ${rank.ranked ? 'glow' : ''}" style="margin-bottom:14px">
+    <div class="hero-main">
+      <div class="row" style="gap:8px;margin-bottom:4px">
+        ${vPill(state.public ? 'Public company' : 'Private company', state.public ? 'lime' : '')}
+        ${vPill('Asia-Pacific HQ', 'blue')}
+        ${vPill(netWorthTitle(), 'amber')}
+        ${state.vip ? vPill('VIP', 'lime') : ''}
+        ${boardPerkActive() ? vPill('Board aligned', 'green') : ''}
+      </div>
+      <h2>${esc(state.company)} — Group net worth ${money(nw)}</h2>
+      <p class="muted small">${rank.ranked ? `Global rank <b class="lime">#${rank.rank}</b> of 50+ groups.` : `Reach <b class="amber">${money(rank.threshold)}</b> group net worth to enter the top 50.`}
+      Profit is <b class="${profit >= 0 ? 'lime' : 'red'}">${money(profit)}</b> per tick at a ${(econ.globalMult * 100).toFixed(0)}% group multiplier.</p>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat"><span>Contracts</span><b>${activeContracts.length} active</b></div>
+      <div class="mini-stat"><span>Subsidiaries</span><b>${state.subsidiaries.list.length}</b></div>
+      <div class="mini-stat"><span>Startup stakes</span><b>${state.startups.stakes.length}</b></div>
+      <div class="mini-stat"><span>Research</span><b>${RESEARCH.reduce((s, r) => s + (state.research[r.id] || 0), 0)} lv</b></div>
+    </div>
+  </div>
+
+  <div class="grid cols-5" style="margin-bottom:14px">
+    ${vKpi('Group net worth', money(nw))}
+    ${vKpi('Cash on hand', money(state.cash), `<span class="${state.cash >= 0 ? 'up' : 'down'}">${money(econ.net)} / tick</span>`)}
+    ${vKpi('Profit / tick', money(profit), `${(taxRate() * 100).toFixed(1)}% effective tax`, profit >= 0 ? 'lime' : 'red')}
+    ${vKpi('Brand & group boost', `×${econ.globalMult.toFixed(2)}`, `${groupPerkCount()}/3 group perks active`)}
+    ${vKpi('Global rank', rank.ranked ? '#' + rank.rank : '—', rank.ranked ? 'Top 50 group' : `Need ${money(Math.max(0, rank.threshold - nw))}`, rank.ranked ? 'lime' : '')}
+  </div>
+
+  <div class="grid cols-3" style="align-items:start">
+    <div class="card span-2">
+      ${vCardHead('Operations by industry', 'Factory output feeds stores; surplus goes to wholesale.', `<button class="btn sm ghost" data-nav="industries">Supply chain →</button>`)}
+      ${industriesTable}
+      <div class="card-foot">Retail revenue ${money(econ.rev.retail)} · Wholesale ${money(econ.rev.wholesale)} · Contracts ${money(econ.rev.contracts)} · Services ${money(econ.rev.media + econ.rev.rent + econ.rev.services)}</div>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        ${vCardHead('Boardroom', state.board.inbox.length ? `${state.board.inbox.length} memo waiting` : 'All quiet for now', `<button class="btn sm ghost" data-nav="board">Open →</button>`)}
+        <div class="stack" style="gap:8px">
+          ${state.board.directors.map(d => `
+            <div class="list-row" style="padding:6px 0">
+              <div class="avatar ${d.color}">${esc(d.name.split(' ').map(x => x[0]).join(''))}</div>
+              <div class="l-main">
+                <div class="l-title">${esc(d.name)}</div>
+                <div class="l-sub">${esc(d.role)} · mood ${Math.round(d.mood)}%</div>
+              </div>
+              ${vPill(d.mood >= 70 ? 'Happy' : d.mood >= 40 ? 'Wary' : 'Angry', d.mood >= 70 ? 'green' : d.mood >= 40 ? 'amber' : 'red')}
+            </div>`).join('')}
+        </div>
+      </div>
+
+      ${offers.length ? `<div class="card">
+        ${vCardHead('Wholesale offers', `${offers.length} waiting for signature`)}
+        <div class="stack" style="gap:8px">
+          ${offers.map(o => `<div class="list-row" style="padding:6px 0">
+            <span class="icon-square sm">${INDUSTRIES[o.industry].icon}</span>
+            <div class="l-main"><div class="l-title">${esc(o.buyer)}</div><div class="l-sub">${fmt(o.unitsPerTick, 0)} ${esc(INDUSTRIES[o.industry].product)}/tick · ${o.ticks} ticks</div></div>
+            <b class="mono small">${money(o.totalValue)}</b>
+          </div>`).join('')}
+        </div>
+        <div class="mt-2"><button class="btn sm wide" data-nav="contracts">Sign a contract</button></div>
+      </div>` : ''}
+
+      <div class="card">
+        ${vCardHead('Market news', `Active for ${state.news.ticksLeft} more ticks`)}
+        <div class="notice" style="margin-bottom:8px">📰 <span>${esc(state.news.effect.text)}<br><b class="${newsIsGood() ? 'lime' : 'red'}">${esc(newsEffectText(state.news.effect))}</b></span></div>
+        ${state.news.history.slice(1, 5).map(n => `<div class="news-item ${n.value >= 0 ? '' : 'neg'}"><span class="news-dot"></span><span>${esc(n.text)} <span class="dim">Day ${n.day}</span></span></div>`).join('')}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-2 mt-4">
+    <div class="card">
+      ${vCardHead('Recent activity', 'Last few events from your group')}
+      <div class="stack" style="gap:0">
+        ${state.log.slice(0, 8).map(l => `<div class="list-row" style="padding:6px 0"><span class="tag">D${l.day}</span><div class="l-main"><div class="l-title" style="font-weight:500">${esc(l.text)}</div></div></div>`).join('') || vEmpty('📝', 'Nothing has happened yet.')}
+      </div>
+    </div>
+    <div class="card">
+      ${vCardHead('Profit & loss snapshot', `Fiscal month ${state.books.month} · day ${state.books.day}/30`)}
+      <div class="mini-stats" style="margin-bottom:10px">
+        <div class="mini-stat"><span>Revenue (month)</span><b class="lime">${money(totalRev(state.books.cur))}</b></div>
+        <div class="mini-stat"><span>Expenses</span><b class="red">${money(totalExp(state.books.cur))}</b></div>
+        <div class="mini-stat"><span>Net</span><b>${money(totalRev(state.books.cur) - totalExp(state.books.cur))}</b></div>
+      </div>
+      ${vBar(totalRev(state.books.cur) > 0 ? (totalRev(state.books.cur) - totalExp(state.books.cur)) / totalRev(state.books.cur) : 0)}
+      <div class="row between small muted mt-2"><span>Current margin</span><span>${totalRev(state.books.cur) > 0 ? (((totalRev(state.books.cur) - totalExp(state.books.cur)) / totalRev(state.books.cur)) * 100).toFixed(0) : 0}%</span></div>
+      <div class="mt-2"><button class="btn sm ghost" data-nav="finance">Full financials →</button></div>
+    </div>
+  </div>`;
+}
+
+function newsIsGood() {
+  const e = state.news.effect;
+  if (!e) return true;
+  if (e.kind === 'material') return e.value < 0;
+  return e.value >= 0;
+}
+function newsEffectText(e) {
+  if (!e) return '';
+  if (e.kind === 'contract') return `${pct(e.value * 100, 0)} contract payouts`;
+  if (e.kind === 'demand') return `${pct(e.value * 100, 0)} demand · ${industryName(e.industry)}${e.region ? ' · ' + regionName(e.region) : ''}`;
+  if (e.kind === 'material') return `${pct(e.value * 100, 0)} material costs · ${industryName(e.industry)}`;
+  if (e.kind === 'profit') return `${pct(e.value * 100, 0)} profits · ${industryName(e.industry)}`;
+  return '';
+}
+function groupPerkCount() {
+  return (state.group.joined ? 1 : 0) + (state.group.favorited ? 1 : 0) + (state.group.installed ? 1 : 0);
+}
+function netWorthTitle() {
+  const nw = netWorth();
+  if (nw >= 1e18) return 'Corporate Legend';
+  if (nw >= 1e15) return 'Quadrillionaire';
+  if (nw >= 1e12) return 'Trillionaire';
+  if (nw >= 1e9) return 'Billionaire';
+  if (nw >= 1e6) return 'Millionaire';
+  return 'Startup Founder';
+}
+
+/* =========================================================
+   BUSINESSES
+   ========================================================= */
+function estNet(t, regionId) {
+  const r = REGIONS[regionId];
+  const wage = t.wage * r.wage;
+  if (t.units) {
+    const units = t.units * r.mult;
+    const ind = INDUSTRIES[t.industry];
+    if (t.kind === 'factory') return units * (ind.price * 0.5) - units * materialCost(t.industry) - wage;
+    return units * (ind.price - materialCost(t.industry) * 1.8) - wage;
+  }
+  return t.profit * r.mult - wage;
+}
+
+function renderBusinesses() {
+  const ui = window.uiState || {};
+  const regionId = ui.buyRegion || HQ_REGION;
+  const typeId = ui.buyType || 'foodStore';
+  const region = REGIONS[regionId];
+  const selected = TYPE_BY_ID[typeId];
+
+  const typeRows = TYPES.filter(t => isIndustryUnlocked(t.industry)).map(t => {
+    const cost = businessCost(t.id, regionId);
+    const net = estNet(t, regionId);
+    const locked = !isIndustryUnlocked(t.industry);
+    return `<tr class="${typeId === t.id ? 'tr-active' : ''} ${locked ? 'unlock-lock' : ''}">
+      <td>
+        <div class="row">
+          <span class="icon-square sm">${INDUSTRIES[t.industry].icon}</span>
+          <div>
+            <div class="row-main">${esc(t.name)}</div>
+            <div class="row-sub">${esc(INDUSTRIES[t.industry].name)} · ${t.kind}${t.units ? '' : ' · service'}</div>
+          </div>
+        </div>
+      </td>
+      <td class="num">${money(cost)}</td>
+      <td class="num">${t.units ? fmt(t.units * region.mult, 0) + '/t' : '—'}</td>
+      <td class="num">${money(t.wage * region.wage)}</td>
+      <td class="num ${net >= 0 ? 'lime' : 'red'}">${money(net)}</td>
+      <td class="num"><button class="btn sm ${typeId === t.id ? 'primary' : ''}" data-act="selectType" data-type="${t.id}">Select</button></td>
+    </tr>`;
+  }).join('');
+
+  const owned = state.businesses;
+  const ownedRows = owned.map(b => {
+    const t = TYPE_BY_ID[b.typeId];
+    const up = upgradeCost(b);
+    const lvl = b.level;
+    return `<tr>
+      <td>
+        <div class="row">
+          <span class="icon-square sm">${INDUSTRIES[t.industry].icon}</span>
+          <div>
+            <div class="row-main">${esc(t.name)} <span class="tag">Lv ${lvl}</span></div>
+            <div class="row-sub">${regionName(b.region)} · ${t.kind} · ${esc(INDUSTRIES[t.industry].name)}</div>
+          </div>
+        </div>
+      </td>
+      <td class="num">${t.units ? fmt(bizCapacity(b) || bizOutput(b), 0) + '/t' : money(serviceProfit(b))}</td>
+      <td class="num">${money(bizWage(b))}</td>
+      <td class="num">${money(b.invested)}</td>
+      <td class="num"><button class="btn sm" data-act="upgradeBiz" data-uid="${b.uid}" ${state.cash < up ? 'disabled' : ''}>Upgrade · ${money(up)}</button></td>
+      <td class="num"><button class="btn sm danger" data-act="sellBiz" data-uid="${b.uid}">Sell · ${money(sellValue(b))}</button></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  ${vHead('Operations', 'Businesses', `Every site adds output, capacity or profit. Level them up for compounding returns.`,
+    `<span class="pill">${state.businesses.length} / ${businessSlots()} slots</span>`)}
+  <div class="card mb-4">
+    ${vCardHead('Expand your group', 'Pick a business type, choose a region, then open the site.',
+      `<div class="chip-bar">
+        ${REGION_IDS.map(id => `<button class="chip ${id === regionId ? 'active' : ''}" data-act="selectRegion" data-region="${id}">${esc(REGIONS[id].name)}</button>`).join('')}
+      </div>`)}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Business type</th><th class="num">Cost (${esc(region.short)})</th><th class="num">Units / tick</th><th class="num">Wages</th><th class="num">Est. net / tick</th><th></th></tr></thead>
+        <tbody>${typeRows}</tbody>
+      </table>
+    </div>
+    <div class="row between mt-2" style="gap:12px;flex-wrap:wrap">
+      <div class="small muted">
+        Selected: <b>${esc(selected.name)}</b> in <b>${esc(region.name)}</b>
+        · Region multiplier ×${region.mult.toFixed(2)}
+        · build cost <b class="mono">${money(businessCost(typeId, regionId))}</b>
+      </div>
+      <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}"
+        ${state.businesses.length >= businessSlots() || state.cash < businessCost(typeId, regionId) ? 'disabled' : ''}>
+        Buy ${esc(selected.name)} — ${money(businessCost(typeId, regionId))}
+      </button>
+    </div>
+    ${state.businesses.length >= businessSlots() ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
+    ${!isIndustryUnlocked(selected.industry) ? `<div class="notice warn mt-2">${esc(INDUSTRIES[selected.industry].name)} unlocks at ${money(INDUSTRY_UNLOCKS[selected.industry])} net worth.</div>` : ''}
+  </div>
+
+  <div class="card">
+    ${vCardHead('Your sites', `${owned.length} businesses across ${new Set(owned.map(b => b.region)).size} regions`,
+      `<span class="small muted">Invested ${money(owned.reduce((s, b) => s + b.invested, 0))}</span>`)}
+    ${owned.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Business</th><th class="num">Output / revenue</th><th class="num">Wages</th><th class="num">Invested</th><th class="num">Upgrade</th><th></th></tr></thead>
+      <tbody>${ownedRows}</tbody>
+    </table></div>` : vEmpty('🏢', 'No sites yet. Buy your first business above.')}
+  </div>`;
+}
+
+/* =========================================================
+   INDUSTRIES / SUPPLY CHAIN
+   ========================================================= */
+function renderIndustries() {
+  const econ = forecast();
+  const rows = INDUSTRY_IDS.filter(id => state.businesses.some(b => b.industry === id) || econ.industries[id].revenue > 0);
+  const cards = (rows.length ? rows : ['packagedFood']).map(id => {
+    const ind = INDUSTRIES[id];
+    const st = industryStats(id);
+    const row = econ.industries[id];
+    const util = st.production > 0 ? clamp(st.capacity / st.production, 0, 1) : 0;
+    const unlocked = isIndustryUnlocked(id);
+    return `<div class="card ${!unlocked ? 'unlock-lock' : ''}">
+      ${vCardHead(`${ind.icon} ${ind.name}`, `${st.count} sites · ${ind.goods ? 'goods chain' : 'service business'}`)}
+      ${ind.goods ? `
+        <div class="grid cols-2" style="gap:10px;margin-bottom:10px">
+          <div class="kpi"><div class="kpi-label">Factory output</div><div class="kpi-value sm">${fmt(st.production, 0)}</div><div class="kpi-delta">${st.factories.length} factories</div></div>
+          <div class="kpi"><div class="kpi-label">Store capacity</div><div class="kpi-value sm">${fmt(st.capacity, 0)}</div><div class="kpi-delta">${st.stores.length} stores</div></div>
+        </div>
+        ${vBar(util, util > 1 ? 'amber' : '')}
+        <div class="progress-row"><span>Capacity utilisation</span><span>${(util * 100).toFixed(0)}%</span></div>
+        <div class="mini-stats mt-2">
+          <div class="mini-stat"><span>Retail</span><b class="lime">${money(row.retailRev)}</b></div>
+          <div class="mini-stat"><span>Contracts</span><b class="blue">${money(row.contractRevenue)}</b></div>
+          <div class="mini-stat"><span>Wholesale</span><b>${money(row.wholesaleRev)}</b></div>
+          <div class="mini-stat"><span>Net</span><b class="${row.profit >= 0 ? 'lime' : 'red'}">${money(row.profit)}</b></div>
+        </div>
+        <div class="notice mt-2 small">${row.surplus > 0.5
+          ? `Buy more stores to absorb ${fmt(row.surplus, 0)} unsold units, or sign wholesale contracts to move surplus.`
+          : 'All output is being sold through stores and contracts. Add factories to grow the chain.'}</div>
+      ` : `
+        <div class="mini-stats">
+          <div class="mini-stat"><span>Sites</span><b>${st.count}</b></div>
+          <div class="mini-stat"><span>Revenue</span><b class="lime">${money(row.revenue)}</b></div>
+          <div class="mini-stat"><span>Wages</span><b class="red">${money(row.wages)}</b></div>
+          <div class="mini-stat"><span>Net / tick</span><b class="${row.profit >= 0 ? 'lime' : 'red'}">${money(row.profit)}</b></div>
+        </div>
+        <div class="notice mt-2 small">${ind.goods === false && id === 'realEstate' ? 'Rent scales with the Arcology Cities megaproject.' : 'Service businesses earn a flat profit each tick, boosted by group multipliers and market news.'}</div>
+      `}
+      <div class="row between mt-2">
+        <span class="small muted">Margin ${row.revenue > 0 ? ((row.profit / row.revenue) * 100).toFixed(0) : 0}% · ×${econ.globalMult.toFixed(2)} group mult.</span>
+        <button class="btn sm" data-nav="businesses">Open sites →</button>
+      </div>
+      ${!unlocked ? `<div class="lock-msg mt-2">Unlocks at ${money(INDUSTRY_UNLOCKS[id])} group net worth.</div>` : ''}
+    </div>`;
+  }).join('');
+
+  return `
+  ${vHead('Vertical integration', 'Supply chain', 'Factories produce units, stores sell them, surplus goes to wholesale and contracts.')}
+  <div class="card mb-4">
+    ${vCardHead('How the chain works')}
+    <div class="grid cols-3" style="gap:10px">
+      <div class="kpi"><div class="kpi-label">1 · Factories</div><div class="kpi-value sm">Produce units</div><div class="kpi-delta">Material cost per unit applies.</div></div>
+      <div class="kpi"><div class="kpi-label">2 · Stores</div><div class="kpi-value sm">Sell at retail</div><div class="kpi-delta">Capacity limits how many units you can sell.</div></div>
+      <div class="kpi"><div class="kpi-label">3 · Wholesale</div><div class="kpi-value sm">Move surplus</div><div class="kpi-delta">Contracts pay above-market prices.</div></div>
+    </div>
+  </div>
+  <div class="grid cols-2">${cards}</div>`;
+}
+
+/* =========================================================
+   CONTRACTS
+   ========================================================= */
+function renderContracts() {
+  const stats = allIndustryStats();
+  const plan = planContracts(stats);
+  const active = state.contracts.active;
+  const offers = state.contracts.offers;
+
+  const activeCards = active.map(c => {
+    const st = stats[c.industry];
+    const deliveredPct = clamp(c.delivered / Math.max(1, c.unitsTotal), 0, 1);
+    const projPerTick = Math.min(c.unitsPerTick, st.production);
+    const onTrack = projPerTick >= c.unitsPerTick * 0.95;
+    return `<div class="card">
+      ${vCardHead(`${INDUSTRIES[c.industry].icon} ${c.buyer}`, `${INDUSTRIES[c.industry].product} · ${money(c.price)}/unit`,
+        `<span class="tag">${c.ticksLeft} ticks left</span>`)}
+      <div class="mini-stats" style="margin-bottom:10px">
+        <div class="mini-stat"><span>Delivered</span><b>${fmt(c.delivered, 0)} / ${fmt(c.unitsTotal, 0)}</b></div>
+        <div class="mini-stat"><span>Required / tick</span><b class="${onTrack ? 'lime' : 'red'}">${fmt(c.unitsPerTick, 0)}</b></div>
+        <div class="mini-stat"><span>Revenue so far</span><b class="lime">${money(c.revenue)}</b></div>
+        <div class="mini-stat"><span>Contract value</span><b>${money(c.totalValue)}</b></div>
+      </div>
+      ${vBar(deliveredPct, onTrack ? '' : 'red')}
+      <div class="progress-row"><span>${onTrack ? 'On track for completion bonus' : 'Output shortfall — penalty risk'}</span><span>${(deliveredPct * 100).toFixed(0)}%</span></div>
+      ${!onTrack ? `<div class="notice bad mt-2 small">Your production covers only ${fmt(projPerTick, 0)} of ${fmt(c.unitsPerTick, 0)} required units per tick. Open factories in ${regionName(c.industry === 'energy' ? 'na' : HQ_REGION)}, upgrade them, or cancel the contract before penalties grow.</div>` : ''}
+      <div class="row between mt-2">
+        <span class="small muted">Missed ${fmt(c.missed, 0)} units · penalty ${money(c.penalty)}/unit</span>
+        <button class="btn sm danger" data-act="cancelContract" data-id="${c.id}">Cancel</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  const offerCards = offers.map(o => {
+    const st = stats[o.industry] || { production: 0 };
+    const enough = st.production >= o.unitsPerTick * 0.95;
+    return `<div class="card">
+      ${vCardHead(`${INDUSTRIES[o.industry].icon} ${o.buyer}`, `${fmt(o.unitsPerTick, 0)} ${INDUSTRIES[o.industry].product} / tick`,
+        vPill(`expires in ${Math.max(0, o.expiresTick - state.tick)}t`, 'amber'))}
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Price</span><b>${money(o.price)}</b></div>
+        <div class="mini-stat"><span>Duration</span><b>${o.ticks} ticks</b></div>
+        <div class="mini-stat"><span>Total value</span><b class="lime">${money(o.totalValue)}</b></div>
+        <div class="mini-stat"><span>Completion bonus</span><b class="amber">${money(o.bonus)}</b></div>
+      </div>
+      <div class="notice ${enough ? '' : 'warn'} mt-2 small">
+        ${enough ? `Your ${INDUSTRIES[o.industry].name} factories produce ${fmt(st.production, 0)} units/tick — enough to fulfil this contract.`
+      : `You only produce ${fmt(st.production, 0)} units/tick. You'll miss units and pay ${money(o.penalty)} per missed unit.`}
+      </div>
+      <button class="btn primary wide mt-2" data-act="acceptContract" data-id="${o.id}"
+        ${state.contracts.active.length >= contractSlots() ? 'disabled' : ''}>
+        ${state.contracts.active.length >= contractSlots() ? 'Slots full' : 'Accept contract'}
+      </button>
+    </div>`;
+  }).join('');
+
+  return `
+  ${vHead('Wholesale', 'Contracts', 'Buyers offer fixed-price deals. Deliver on time for a 10% completion bonus.',
+    `<span class="pill lime">${active.length} / ${contractSlots()} slots</span>`)}
+  <div class="grid cols-2">
+    <div class="stack">
+      <div class="row between"><h2>Active contracts</h2><span class="small muted">${active.length} running</span></div>
+      ${active.length ? activeCards : `<div class="card">${vEmpty('📦', 'No active contracts. Accept one on the right.')}</div>`}
+    </div>
+    <div class="stack">
+      <div class="row between"><h2>Open offers</h2><span class="small muted">refresh in ${Math.max(0, state.contracts.nextOffersTick - state.tick)} ticks</span></div>
+      ${offers.length ? offerCards : `<div class="card">${vEmpty('📨', 'No offers right now. New buyers arrive regularly.')}</div>`}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   STOCK MARKET
+   ========================================================= */
+function portfolioCostValue() {
+  return Object.values(state.portfolioCost || {}).reduce((s, v) => s + v, 0);
+}
+
+function renderMarket() {
+  const rows = state.stocks.map(s => {
+    const owned = state.portfolio[s.id] || 0;
+    const value = owned * s.price;
+    const chg = s.prev ? ((s.price / s.prev) - 1) * 100 : 0;
+    return `<tr>
+      <td><div class="row-main">${esc(s.ticker)}</div><div class="row-sub">${esc(s.name)}</div></td>
+      <td><div class="row-sub">${esc(s.sector)}</div></td>
+      <td class="num">${money(s.price, 2)}</td>
+      <td class="num ${chg >= 0 ? 'stock-up' : 'stock-down'}">${pct(chg, 2)}</td>
+      <td class="num">${owned ? fmt(owned, 0) : '—'}</td>
+      <td class="num">${owned ? money(value) : '—'}</td>
+      <td class="num">
+        <div class="row" style="justify-content:flex-end;gap:4px">
+          <input class="qty" type="number" min="1" step="1" value="1" data-qty-for="stock-${s.id}" aria-label="Quantity" />
+          <button class="btn xs primary" data-act="buyStock" data-id="${s.id}">Buy</button>
+          <button class="btn xs" data-act="sellStock" data-id="${s.id}" ${owned ? '' : 'disabled'}>Sell</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const portfolioVal = portfolioValue();
+  const portfolioCost = portfolioCostValue();
+  const portfolioPl = portfolioVal - portfolioCost;
+  const pl = state.public ? state.sharePrice * state.sharesOutstanding : 0;
+
+  return `
+  ${vHead('Capital markets', 'Stock market', 'Trade shares or take your own group public. Dividends are paid every tick.',
+    `<button class="btn ghost" data-act="goPublic" ${state.public ? 'disabled' : ''}>${state.public ? 'Listed' : 'IPO'}</button>`)}
+
+  <div class="grid cols-4 mb-4">
+    ${vKpi('Portfolio value', money(portfolioVal), `${portfolioPl >= 0 ? '+' : ''}${money(portfolioPl)} unrealised P&L`, portfolioPl >= 0 ? 'lime' : 'red')}
+    ${vKpi('Cash', money(state.cash))}
+    ${vKpi('Your share price', state.public ? money(state.sharePrice, 2) : '—', state.public ? 'Listed on the exchange' : 'IPO at $1.00B net worth')}
+    ${vKpi('Market cap', state.public ? money(pl) : '—', state.public ? `${fmt(state.sharesOutstanding, 0)} shares` : '—')}
+  </div>
+
+  <div class="card mb-4">
+    ${vCardHead('Listed companies', 'Prices move every tick; occasional shocks create opportunities.',
+      `<span class="small muted">${state.public ? 'Your company pays dividends from profit' : 'IPO to unlock your own ticker'}</span>`)}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ticker</th><th>Sector</th><th class="num">Price</th><th class="num">Change</th><th class="num">Owned</th><th class="num">Value</th><th class="num">Trade</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      ${vCardHead('Take the group public', 'Sell 20% of the company to outside investors for cash.')}
+      ${state.public ? `
+        <div class="mini-stats">
+          <div class="mini-stat"><span>Your stake</span><b>80%</b></div>
+          <div class="mini-stat"><span>Public float</span><b>20%</b></div>
+          <div class="mini-stat"><span>Dividends / tick</span><b class="red">${money(state.sharePrice * state.sharesOutstanding * 0.0002)}</b></div>
+        </div>
+        <div class="notice mt-2 small">Your share price drifts with profit and net worth. Dividends are paid out of the profit line each tick.</div>
+      ` : `
+        <p class="small muted">Raise cash at a 1.4× net worth valuation. You need at least $1.00B group net worth.</p>
+        ${vBar(clamp(netWorth() / 1e9, 0, 1))}
+        <div class="progress-row"><span>${money(netWorth())} / $1.00B</span><span>${(clamp(netWorth() / 1e9, 0, 1) * 100).toFixed(0)}%</span></div>
+        <button class="btn primary wide mt-2" data-act="goPublic" ${netWorth() < 1e9 ? 'disabled' : ''}>Complete IPO</button>
+      `}
+    </div>
+    <div class="card">
+      ${vCardHead('Holdings', 'Diversify outside your own industry.')}
+      ${Object.keys(state.portfolio).length ? `<div class="stack" style="gap:0">
+        ${Object.entries(state.portfolio).map(([id, qty]) => {
+          const s = state.stocks.find(x => x.id === id);
+          if (!s) return '';
+          const basis = state.portfolioCost[id] || 0;
+          const profit = qty * s.price - basis;
+          return `<div class="list-row">
+            <span class="icon-square sm">📄</span>
+            <div class="l-main">
+              <div class="l-title">${esc(s.ticker)} · ${esc(s.name)}</div>
+              <div class="l-sub">${fmt(qty, 0)} shares · avg ${money(basis / Math.max(1, qty), 2)} · now ${money(s.price, 2)}</div>
+            </div>
+            <div style="text-align:right">
+              <b class="mono small">${money(qty * s.price)}</b>
+              <div class="tiny ${profit >= 0 ? 'lime' : 'red'}">${profit >= 0 ? '+' : ''}${money(profit)}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>` : vEmpty('📄', 'No stock holdings yet.')}
+      <div class="card-foot">Dividend yield is shown per tick in the books under investment income.</div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   BANK
+   ========================================================= */
+function renderBank() {
+  const limit = netWorth() * 0.8;
+  const used = state.bank.debt;
+  const available = Math.max(0, limit - used);
+  return `
+  ${vHead('Treasury', 'Corporate bank', 'Borrow against group assets or park cash in savings.',
+    `<span class="pill">Interest accrues every tick</span>`)}
+  <div class="grid cols-4 mb-4">
+    ${vKpi('Cash', money(state.cash))}
+    ${vKpi('Debt', money(state.bank.debt), `${((state.bank.debt / Math.max(1, netWorth())) * 100).toFixed(0)}% leverage`, state.bank.debt ? 'red' : '')}
+    ${vKpi('Credit available', money(available), `Limit ${money(limit)}`)}
+    ${vKpi('Savings', money(state.bank.savings), '+0.24% APR', 'lime')}
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      ${vCardHead('Credit line', 'Borrow against net worth at 0.08% per tick.')}
+      ${vBar(limit > 0 ? used / limit : 0, 'amber')}
+      <div class="progress-row"><span>Used ${money(used)}</span><span>Limit ${money(limit)}</span></div>
+      <div class="btn-row mt-4">
+        ${[10, 25, 50].map(p => `<button class="btn" data-act="bankBorrow" data-pct="${p}">Borrow ${p}%</button>`).join('')}
+        <button class="btn primary" data-act="bankBorrow" data-pct="max">Borrow max</button>
+      </div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        ${[10, 25, 50].map(p => `<button class="btn ghost" data-act="bankRepay" data-pct="${p}" ${used <= 0 ? 'disabled' : ''}>Repay ${p}%</button>`).join('')}
+        <button class="btn ghost" data-act="bankRepay" data-pct="all" ${used <= 0 ? 'disabled' : ''}>Repay all</button>
+      </div>
+      <div class="notice warn mt-4 small">Debt interest is charged every tick. Defaulting is not possible — but leverage drags on profit and net worth.</div>
+    </div>
+
+    <div class="card">
+      ${vCardHead('Savings account', '0.24% APR, paid into the books every tick.')}
+      <div class="kpi-value">${money(state.bank.savings)}</div>
+      <div class="kpi-delta">Interest / tick ≈ ${money(state.bank.savings * 0.0024 / 360, 4)}</div>
+      <div class="divider"></div>
+      <div class="btn-row">
+        ${[10, 25, 50].map(p => `<button class="btn" data-act="bankSave" data-pct="${p}" ${state.cash <= 0 ? 'disabled' : ''}>Save ${p}%</button>`).join('')}
+        <button class="btn primary" data-act="bankSave" data-pct="all" ${state.cash <= 0 ? 'disabled' : ''}>Save all</button>
+      </div>
+      <div class="btn-row mt-2">
+        ${[10, 25, 50].map(p => `<button class="btn ghost" data-act="bankWithdraw" data-pct="${p}" ${state.bank.savings <= 0 ? 'disabled' : ''}>Withdraw ${p}%</button>`).join('')}
+        <button class="btn ghost" data-act="bankWithdraw" data-pct="all" ${state.bank.savings <= 0 ? 'disabled' : ''}>Withdraw all</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   FINANCIALS
+   ========================================================= */
+const REV_LABELS = { retail: 'Retail sales', wholesale: 'Wholesale surplus', contracts: 'Wholesale contracts', media: 'Media & advertising', rent: 'Real estate rent', services: 'Service revenue', investment: 'Investments & bonuses', subsidiaries: 'Subsidiary profit' };
+const EXP_LABELS = { materials: 'Materials', stock: 'Bought-in stock', wages: 'Wages', upkeep: 'Upkeep', tax: 'Corporate tax', dividends: 'Shareholder dividends', interest: 'Debt interest', penalties: 'Contract penalties' };
+
+function renderFinance() {
+  const cur = state.books.cur, last = state.books.last;
+  const curRev = totalRev(cur), curExp = totalExp(cur);
+  const lastRev = totalRev(last), lastExp = totalExp(last);
+  const revRows = REV_KEYS.map(k => `<tr>
+      <td>${REV_LABELS[k]}</td>
+      <td class="num">${money(cur.rev[k])}</td>
+      <td class="num muted">${money(last.rev[k])}</td>
+      <td class="num" style="width:26%"><div class="progress thin"><div class="bar-fill" style="width:${curRev > 0 ? (cur.rev[k] / curRev * 100) : 0}%"></div></div></td>
+    </tr>`).join('');
+  const expRows = EXP_KEYS.map(k => `<tr>
+      <td>${EXP_LABELS[k]}</td>
+      <td class="num">${money(cur.exp[k])}</td>
+      <td class="num muted">${money(last.exp[k])}</td>
+      <td class="num" style="width:26%"><div class="progress thin"><div class="bar-fill red" style="width:${curExp > 0 ? (cur.exp[k] / curExp * 100) : 0}%"></div></div></td>
+    </tr>`).join('');
+  const lifRev = totalRev(state.lifetime), lifExp = totalExp(state.lifetime);
+
+  return `
+  ${vHead('Accounting', 'Financials', `Fiscal month ${state.books.month} · day ${state.books.day} of 30. Previous month is shown for comparison.`,
+    `<span class="pill ${curRev - curExp >= 0 ? 'lime' : 'red'}">Net ${money(curRev - curExp)}</span>`)}
+
+  <div class="grid cols-4 mb-4">
+    ${vKpi('Revenue this month', money(curRev), `Last month ${money(lastRev)}`, 'lime')}
+    ${vKpi('Expenses this month', money(curExp), `Last month ${money(lastExp)}`, 'red')}
+    ${vKpi('Gross profit', money(curRev - curExp), 'Before tax adjustment')}
+    ${vKpi('Lifetime net', money(lifRev - lifExp), `${fmt(state.stats.totalTicks, 0)} ticks played`)}
+  </div>
+
+  <div class="grid cols-2">
+    <div class="card">
+      ${vCardHead('Revenue', `Month ${state.books.month} vs month ${Math.max(1, state.books.month - 1)}`)}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Source</th><th class="num">This month</th><th class="num">Last month</th><th></th></tr></thead>
+        <tbody>${revRows}<tr class="tfoot"><td>Total revenue</td><td class="num lime">${money(curRev)}</td><td class="num muted">${money(lastRev)}</td><td></td></tr></tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      ${vCardHead('Expenses', `Effective tax rate ${(taxRate() * 100).toFixed(1)}%`)}
+      <div class="table-wrap"><table>
+        <thead><tr><th>Cost</th><th class="num">This month</th><th class="num">Last month</th><th></th></tr></thead>
+        <tbody>${expRows}<tr class="tfoot"><td>Total expenses</td><td class="num red">${money(curExp)}</td><td class="num muted">${money(lastExp)}</td><td></td></tr></tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="card mt-4">
+    ${vCardHead('Monthly summary')}
+    <div class="grid cols-4">
+      ${vKpi('Gross', money(curRev - curExp))}
+      ${vKpi('Tax provision', money(state.books.cur.exp.tax || 0), 'Paid from operating profit')}
+      ${vKpi('Net result', money(curRev - curExp), curRev - curExp >= 0 ? 'Profitable month' : 'Loss-making month', curRev - curExp >= 0 ? 'lime' : 'red')}
+      ${vKpi('Lifetime revenue', money(lifRev), `${state.stats.contractsDone} contracts completed`)}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   RESEARCH / MEGAPROJECTS
+   ========================================================= */
+function renderResearch() {
+  const researchCards = RESEARCH.map(r => {
+    const lvl = state.research[r.id] || 0;
+    const cost = r.base * Math.pow(r.mult, lvl);
+    const maxed = lvl >= r.max;
+    return `<div class="card ${maxed ? 'glow' : ''}">
+      ${vCardHead(`${r.icon} ${r.name}`, r.desc, `<span class="tag">Lv ${lvl}/${r.max}</span>`)}
+      <div class="project-levels mb-2">${Array.from({ length: r.max }, (_, i) => `<span class="lvl-pip ${i < lvl ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="row between">
+        <span class="small muted">${maxed ? 'Fully researched' : 'Next level cost'}</span>
+        <b class="mono small">${maxed ? '—' : money(cost)}</b>
+      </div>
+      ${maxed ? '<div class="notice mt-2 small">All levels complete.</div>'
+        : `<button class="btn wide mt-2 ${state.cash >= cost ? 'primary' : ''}" data-act="buyResearch" data-id="${r.id}" ${state.cash < cost ? 'disabled' : ''}>Research level ${lvl + 1}</button>`}
+    </div>`;
+  }).join('');
+
+  const projectCards = PROJECTS.map(p => {
+    const lvl = state.megaprojects[p.id] || 0;
+    const cost = lvl < 3 ? p.costs[lvl] : 0;
+    return `<div class="card ${lvl >= 3 ? 'glow' : ''}">
+      ${vCardHead(`${p.icon} ${p.name}`, p.desc, vPill(lvl >= 3 ? 'Complete' : `Lv ${lvl}/3`, lvl >= 3 ? 'lime' : ''))}
+      <div class="project-levels mb-2">${[1, 2, 3].map(i => `<span class="lvl-pip ${i <= lvl ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="mini-stats mb-2">
+        <div class="mini-stat"><span>Now</span><b>${p.now}</b></div>
+        <div class="mini-stat"><span>Next</span><b class="lime">${p.next}</b></div>
+      </div>
+      ${lvl >= 3 ? '<div class="notice small">Megaproject delivered. Legacy +3 in total from this project.</div>'
+        : `<button class="btn wide ${state.cash >= cost ? 'primary' : ''}" data-act="buildProject" data-id="${p.id}" ${state.cash < cost ? 'disabled' : ''}>Build stage ${lvl + 1} — ${money(cost)}</button>`}
+    </div>`;
+  }).join('');
+
+  return `
+  ${vHead('Innovation', 'R&D lab', 'Research compounds every site. Megaprojects reshape the whole group.',
+    `<span class="pill">Legacy level ${state.legacy} · +${(state.legacy * 2).toFixed(0)}% income</span>`)}
+  <div class="grid cols-4">${researchCards}</div>
+  <div class="mt-6 row between"><div><h2>Megaprojects</h2><p class="page-sub">Multi-stage builds that change the rules for your empire.</p></div></div>
+  <div class="grid cols-4 mt-2">${projectCards}</div>`;
+}
+
+/* =========================================================
+   SUBSIDIARIES
+   ========================================================= */
+function renderSubsidiaries() {
+  const nw = netWorth();
+  const slots = subsidiarySlots();
+  const nextAt = state.subsidiaries.nextSlotNetWorth;
+  const offers = state.subsidiaries.offers;
+
+  const owned = state.subsidiaries.list.map(s => `<tr>
+      <td><div class="row-main">${esc(s.name)}</div><div class="row-sub">${esc(industryName(s.industry))} · ${regionName(s.region)}</div></td>
+      <td class="num">${money(s.value)}</td>
+      <td class="num lime">${money(s.profit)}</td>
+      <td class="num">${money(s.value * 0.012)}</td>
+      <td class="num"><span class="tag">Day ${s.foundedDay}</span></td>
+    </tr>`).join('');
+
+  const offerCards = offers.map(o => `<div class="card">
+      ${vCardHead(`${INDUSTRIES[o.industry].icon} ${o.name}`, `${industryName(o.industry)} · ${regionName(o.region)}`,
+        vPill(`expires ${Math.max(0, o.expiresTick - state.tick)}t`, 'amber'))}
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Price</span><b>${money(o.price)}</b></div>
+        <div class="mini-stat"><span>Profit / tick</span><b class="lime">${money(o.profit)}</b></div>
+        <div class="mini-stat"><span>Payback</span><b>${(o.price / Math.max(1, o.profit)).toFixed(0)} ticks</b></div>
+      </div>
+      <button class="btn primary wide mt-2" data-act="buySub" data-id="${o.id}"
+        ${state.cash < o.price || state.subsidiaries.list.length >= slots ? 'disabled' : ''}>Acquire for ${money(o.price)}</button>
+    </div>`).join('');
+
+  return `
+  ${vHead('Mergers & acquisitions', 'Subsidiaries', 'Buy or found companies that add their own profit and value to the group.')}
+  <div class="grid cols-4 mb-4">
+    ${vKpi('Subsidiaries', `${state.subsidiaries.list.length} / ${slots}`)}
+    ${vKpi('Combined value', money(subisidiaryTotalValue()), 'Counts toward net worth')}
+    ${vKpi('Subsidiary profit', money(subisidiaryTotalProfit()), 'Per tick, before multipliers', 'lime')}
+    ${vKpi('Next slot', `+1 at ${money(nextAt)}`, `${((nw / nextAt) * 100).toFixed(0)}% of milestone`)}
+  </div>
+
+  <div class="card mb-4">
+    ${vCardHead('Group structure', 'Founded and acquired subsidiaries.',
+      `<button class="btn primary sm" data-act="foundSub" ${state.subsidiaries.list.length >= slots || state.cash < Math.max(1000000, state.cash * 0.1) ? 'disabled' : ''}>Found subsidiary — ${money(Math.max(1000000, state.cash * 0.1))}</button>`)}
+    ${state.subsidiaries.list.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Company</th><th class="num">Value</th><th class="num">Profit / tick</th><th class="num">Founded with</th><th></th></tr></thead>
+      <tbody>${owned}</tbody></table></div>` : vEmpty('🏛️', 'No subsidiaries yet. Found one or acquire from the offers below.')}
+  </div>
+
+  <div class="row between mb-2"><h2>Acquisition offers</h2><span class="small muted">Refresh in ${Math.max(0, state.subsidiaries.nextOfferTick - state.tick)} ticks</span></div>
+  <div class="grid cols-3">${offers.length ? offerCards : `<div class="card span-3">${vEmpty('📨', 'No acquisition targets right now.')}</div>`}</div>`;
+}
+function subisidiaryTotalValue() { return state.subsidiaries.list.reduce((s, x) => s + x.value, 0); }
+function subisidiaryTotalProfit() { return state.subsidiaries.list.reduce((s, x) => s + x.profit, 0); }
+
+/* =========================================================
+   STARTUPS
+   ========================================================= */
+function renderStartups() {
+  const pitches = state.startups.pitches;
+  const stakes = state.startups.stakes;
+  const pitchCards = pitches.map(p => `<div class="card">
+      ${vCardHead(`${INDUSTRIES[p.industry].icon} ${p.name}`, `${industryName(p.industry)} · seed round`, vPill(`${Math.max(0, p.expiresTick - state.tick)}t left`, 'amber'))}
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Ticket</span><b>${money(p.cost)}</b></div>
+        <div class="mini-stat"><span>Target multiple</span><b class="lime">${p.multiple.toFixed(2)}×</b></div>
+        <div class="mini-stat"><span>Time to IPO</span><b>${p.ipoTicks} ticks</b></div>
+      </div>
+      <div class="notice mt-2 small">Payout: seed + multiple, plus +10% partnership bonus. Owning 15+ ${industryName(p.industry)} businesses raises the bonus to +20%.</div>
+      <button class="btn primary wide mt-2" data-act="buyStake" data-id="${p.id}"
+        ${state.cash < p.cost || stakes.length >= startupSlots() ? 'disabled' : ''}>Invest ${money(p.cost)}</button>
+    </div>`).join('');
+
+  const stakeRows = stakes.map(s => {
+    const progress = s.ipoTicks ? clamp(1 - s.ticksLeft / s.ipoTicks, 0, 1) : 0;
+    const current = s.invested + (s.invested * s.multiple - s.invested) * progress;
+    return `<tr>
+      <td><div class="row-main">${esc(s.name)}</div><div class="row-sub">${esc(industryName(s.industry))}</div></td>
+      <td class="num">${money(s.invested)}</td>
+      <td class="num lime">${money(current)}</td>
+      <td class="num">${Math.max(0, s.ticksLeft)}t</td>
+      <td style="width:18%">${vBar(progress)}</td>
+      <td class="num"><button class="btn xs" data-act="sellStake" data-id="${s.id}">Sell early · ${money(current * 0.9)}</button></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  ${vHead('Venture desk', 'Startups', 'Back founders early. Stakes pay out when the startup IPOs.',
+    `<span class="pill lime">${stakes.length} / ${startupSlots()} slots</span>`)}
+  <div class="grid cols-3 mb-4">
+    ${vKpi('Stakes active', `${stakes.length} / ${startupSlots()}`)}
+    ${vKpi('Capital deployed', money(stakes.reduce((s, x) => s + x.invested, 0)))}
+    ${vKpi('Realised returns', money(state.startups.earned || 0), 'Lifetime payouts', 'lime')}
+  </div>
+
+  <div class="row between mb-2"><h2>Open pitches</h2><span class="small muted">Refresh in ${Math.max(0, state.startups.nextPitchTick - state.tick)} ticks</span></div>
+  <div class="grid cols-3 mb-4">${pitches.length ? pitchCards : `<div class="card span-3">${vEmpty('📨', 'No pitches right now.')}</div>`}</div>
+
+  <div class="card">
+    ${vCardHead('Your portfolio', 'Sell early for 90% of current value, or wait for the IPO.')}
+    ${stakes.length ? `<div class="table-wrap"><table>
+      <thead><tr><th>Startup</th><th class="num">Invested</th><th class="num">Current value</th><th class="num">IPO in</th><th></th><th></th></tr></thead>
+      <tbody>${stakeRows}</tbody></table></div>` : vEmpty('🚀', 'No active stakes.')}
+  </div>`;
+}
+
+/* =========================================================
+   BOARDROOM
+   ========================================================= */
+function renderBoard() {
+  const directors = state.board.directors.map(d => {
+    const prog = requestProgress(d);
+    const reward = Math.max(0, state.lastProfit) * 0.5;
+    return `<div class="card director">
+      <div class="director-top">
+        <div class="avatar ${d.color}">${esc(d.name.split(' ').map(x => x[0]).join(''))}</div>
+        <div style="min-width:0;flex:1">
+          <div class="strong small">${esc(d.name)}</div>
+          <div class="small muted">${esc(d.role)}</div>
+        </div>
+        ${vPill(d.mood >= 70 ? 'Happy' : d.mood >= 40 ? 'Wary' : 'Angry', d.mood >= 70 ? 'green' : d.mood >= 40 ? 'amber' : 'red')}
+      </div>
+      <div class="mood"><span class="tiny muted">Mood</span><div class="progress"><div class="bar-fill ${d.mood >= 70 ? '' : d.mood >= 40 ? 'amber' : 'red'}" style="width:${d.mood}%"></div></div><span class="tiny mono">${Math.round(d.mood)}</span></div>
+      <div class="notice small" style="flex:1">🎯 ${esc(d.request.desc)}</div>
+      ${vBar(prog, prog >= 1 ? '' : 'amber')}
+      <div class="row between tiny muted"><span>${(prog * 100).toFixed(0)}% complete</span><span>Reward ≈ ${money(reward)}</span></div>
+    </div>`;
+  }).join('');
+
+  const inbox = state.board.inbox.map(card => `<div class="card glow">
+      ${vCardHead(card.title, `Memo expires in ${Math.max(0, card.expiresTick - state.tick)} ticks`, vPill('Action needed', 'amber'))}
+      <p class="small muted">${esc(card.desc)}</p>
+      <div class="btn-row mt-2">
+        ${card.options.map((o, i) => `<button class="btn ${i === 0 ? 'primary' : 'ghost'} sm" data-act="resolveInbox" data-id="${card.id}" data-choice="${i}">${esc(o.label)}</button>`).join('')}
+      </div>
+    </div>`).join('');
+
+  return `
+  ${vHead('Governance', 'Boardroom', 'Meet director requests to earn bonuses and keep the board happy. All four happy gives +5% group income.',
+    `<span class="pill ${boardPerkActive() ? 'lime' : ''}">${boardPerkActive() ? 'Perk active' : 'Perk inactive'}</span>
+     <span class="pill">Next meeting in ${Math.max(0, state.board.nextMeetingTick - state.tick)}t</span>`)}
+
+  <div class="grid cols-4 mb-4">${directors}</div>
+
+  ${state.board.inbox.length ? `<div class="row between mb-2"><h2>Inbox</h2><span class="small muted">${state.board.inbox.length} memo</span></div>
+  <div class="grid cols-2 mb-4">${inbox}</div>` : `<div class="card mb-4">${vEmpty('📬', 'No memos waiting. Directors will send new ones soon.')}</div>`}
+
+  <div class="grid cols-2">
+    <div class="card">
+      ${vCardHead('Director requests', 'Progress is measured against live group metrics.')}
+      <div class="stack" style="gap:10px">
+        ${state.board.directors.map(d => `<div>
+          <div class="row between small"><span class="strong">${esc(d.name)}</span><span class="muted">${(requestProgress(d) * 100).toFixed(0)}%</span></div>
+          <div class="tiny muted mb-2">${esc(d.request.desc)}</div>
+          ${vBar(requestProgress(d), requestProgress(d) >= 1 ? '' : 'amber')}
+        </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      ${vCardHead('Board mechanics')}
+      <div class="stack" style="gap:8px">
+        <div class="notice small">✅ Meet a request → director mood +18 and a cash bonus of half your profit / tick.</div>
+        <div class="notice bad small">❌ Miss a request → mood −8. Angry directors give no perk.</div>
+        <div class="notice warn small">⚠️ The “aligned board” perk requires all four directors at 70+ mood, giving ×1.05 income.</div>
+        <div class="notice small">🗳️ Inbox memos can shift mood, cash, and temporary income boosts.</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   LEADERBOARD
+   ========================================================= */
+function renderLeaderboard() {
+  const info = rankInfo();
+  const nw = info.nw;
+  const npcs = info.sorted;
+  const playerRow = {
+    me: true, name: state.company, nw,
+    status: state.public ? 'Public' : 'Private',
+    subs: state.subsidiaries.list.length
+  };
+  const combined = [
+    ...npcs.map(x => ({ me: false, name: x.name, status: x.status, subs: x.subs, nw: x.nw })),
+    playerRow
+  ].sort((a, b) => b.nw - a.nw);
+  const myRank = combined.indexOf(playerRow) + 1;
+  let display = combined.slice(0, 50).map((r, i) => ({ ...r, rank: i + 1 }));
+  if (myRank > 50) display = display.concat([{ ...playerRow, rank: myRank }]);
+
+  const body = display.map(r => `<tr class="${r.me ? 'tr-active' : ''}">
+      <td class="num">${r.rank}</td>
+      <td><div class="row-main">${r.me ? '★ ' + esc(state.company) + ' (you)' : esc(r.name)}</div><div class="row-sub">${r.me ? 'Your group' : 'Global group'}</div></td>
+      <td class="num">${r.me ? state.subsidiaries.list.length : r.subs}</td>
+      <td>${r.me ? vPill(state.public ? 'Public' : 'Private', state.public ? 'lime' : '') : vPill(r.status, r.status === 'Public' ? 'blue' : '')}</td>
+      <td class="num">${money(r.nw)}</td>
+    </tr>`).join('');
+
+  return `
+  ${vHead('Global server', 'Leaderboard', 'Top 50 groups by net worth. Ties are broken by cash on hand.')}
+  <div class="hero-strip mb-4">
+    <div class="hero-main">
+      <p class="eyebrow">Your position</p>
+      <h2>${info.ranked ? `#${info.rank} global` : 'Not yet ranked'} — ${esc(state.company)}</h2>
+      <p class="muted small">${info.ranked ? `Group net worth ${money(nw)}. Keep growing to climb.` : `Reach ${money(info.threshold)} to enter the top 50 (need ${money(Math.max(0, info.threshold - nw))} more).`}</p>
+    </div>
+    <div class="mini-stats">
+      <div class="mini-stat"><span>Your net worth</span><b>${money(nw)}</b></div>
+      <div class="mini-stat"><span>#1 group</span><b>${money(npcs[0] ? npcs[0].nw : 0)}</b></div>
+      <div class="mini-stat"><span>Top 50 cut-off</span><b>${money(info.threshold)}</b></div>
+    </div>
+  </div>
+  <div class="card">
+    ${vCardHead('Global rankings', 'Live standings from the global server.')}
+    <div class="table-wrap"><table>
+      <thead><tr><th class="num">Rank</th><th>Company</th><th class="num">Subsidiaries</th><th>Status</th><th class="num">Group net worth</th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>
+  </div>`;
+}
+
+/* =========================================================
+   GROUP / REWARDS / SHOP
+   ========================================================= */
+function renderGroup() {
+  const perks = [
+    { key: 'joined', icon: '👥', title: 'Join the group', desc: 'Follow company news and unlock member perks.', cta: 'Join group' },
+    { key: 'favorited', icon: '⭐', title: 'Favorite the game', desc: 'Support the studio and get a small income buff.', cta: 'Favorite' }
+  ];
+  const inst = window.AppInstall || {};
+  const installed = !!state.group.installed;
+  const canInstall = typeof inst.canPrompt === 'function' && inst.canPrompt();
+  const hosted = typeof inst.isHosted === 'function' && inst.isHosted();
+  const publicLink = typeof inst.publicLink === 'function' ? inst.publicLink() : '';
+  const shop = [
+    { item: 'vip', icon: '💎', title: 'VIP status', desc: '+20% income permanently.', cost: shopCost('vip'), owned: state.vip },
+    { item: 'income', icon: '📈', title: 'Permanent income boost', desc: '+10% income permanently (max 3).', cost: shopCost('income'), owned: state.boost.perm >= 0.3 },
+    { item: 'contract', icon: '📦', title: 'Extra contract slot', desc: '+1 active contract slot (max 2).', cost: shopCost('contract'), owned: (state.contracts.extraSlots || 0) >= 2 },
+    { item: 'startup', icon: '🚀', title: 'Extra startup slot', desc: '+1 startup stake slot (max 2).', cost: shopCost('startup'), owned: (state.startups.extraSlots || 0) >= 2 }
+  ];
+
+  return `
+  ${vHead('Community', 'Group & rewards', 'Group perks stack with research and megaprojects.',
+    `<span class="pill lime">×${globalIncomeMult().toFixed(2)} income multiplier</span>`)}
+
+  <div class="grid cols-3 mb-4">
+    ${perks.map(p => `<div class="card ${state.group[p.key] ? 'glow' : ''}">
+      ${vCardHead(`${p.icon} ${p.title}`, p.desc, state.group[p.key] ? vPill('Done +10%', 'green') : vPill('Open'))}
+      ${state.group[p.key]
+        ? '<div class="notice small">Perk active. Thank you for supporting the group.</div>'
+        : `<button class="btn primary wide" data-act="joinGroup" data-key="${p.key}">${p.cta} · +10% income</button>`}
+    </div>`).join('')}
+
+    <div class="card ${installed ? 'glow' : ''}">
+      ${vCardHead('📲 Install the app', 'Android + Windows · same link · offline ready',
+        installed ? vPill('Installed +10%', 'green') : vPill(hosted ? 'Installable' : 'Local file', hosted ? 'lime' : 'amber'))}
+      ${installed
+        ? `<div class="notice small">Installed on this device. Launch it from your home screen or Start menu — progress is stored locally.</div>
+           <div class="btn-row mt-2"><button class="btn sm" data-act="installGuide">Install on another device</button></div>`
+        : `<p class="small" style="color:var(--muted);margin:0 0 8px">Install from your browser to get a full-screen app with offline support. Works on Android phones and Windows laptops.</p>
+           ${publicLink ? `<div class="tag" style="display:block;padding:6px 8px;margin-bottom:8px;word-break:break-all">${esc(publicLink)}</div>` : ''}
+           <div class="btn-row">
+             ${canInstall ? '<button class="btn primary" data-act="installApp">Install app · +10%</button>' : ''}
+             <button class="btn ${canInstall ? 'ghost' : 'primary'}" data-act="installGuide">${canInstall ? 'Install help' : 'Install guide · +10%'}</button>
+           </div>`}
+      <div class="btn-row mt-2">
+        ${window.ZEN_OFFLINE_FILE
+          ? '<div class="notice small" style="flex:1">Offline copy chal raha hai — yahi file app hai. Ise WhatsApp/Drive se dusre phone ya laptop par bhejo aur browser mein kholo.</div>'
+          : '<a class="btn ghost sm" href="corporate-offline.html" download="corporate-offline.html">Download offline file</a>'}
+      </div>
+    </div>
+  </div>
+
+  <div class="grid cols-2 mb-4">
+    <div class="card">
+      ${vCardHead('Free rewards', 'Cooldowns are based on ticks, not real time.')}
+      <div class="btn-row">
+        <button class="btn primary" data-act="claimFree" ${state.tick < (state.freeRewardTick || 0) ? 'disabled' : ''}>
+          ${state.tick < (state.freeRewardTick || 0) ? `Free reward in ${state.freeRewardTick - state.tick}t` : 'Claim free reward'}
+        </button>
+        <button class="btn" data-act="claimDaily" ${Date.now() < state.dailyBonusAt ? 'disabled' : ''}>
+          ${Date.now() < state.dailyBonusAt ? cooldownText() : 'Claim daily bonus'}
+        </button>
+      </div>
+      <div class="notice mt-2 small">Free reward: cash equal to 5× profit / tick plus +10% income for 20 ticks. Daily bonus: 10× profit / tick (minimum $50,000).</div>
+    </div>
+    <div class="card">
+      ${vCardHead('Active boosts', 'Temporary and permanent multipliers.')}
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Group perks</span><b>${groupPerkCount()}/3</b></div>
+        <div class="mini-stat"><span>Permanent shop boost</span><b>+${Math.round((state.boost.perm || 0) * 100)}%</b></div>
+        <div class="mini-stat"><span>Temporary boost</span><b>${state.boost.tempTicks > 0 ? `+${Math.round(state.boost.temp * 100)}% · ${state.boost.tempTicks}t` : '—'}</b></div>
+        <div class="mini-stat"><span>VIP</span><b>${state.vip ? 'Active' : '—'}</b></div>
+        <div class="mini-stat"><span>Legacy</span><b>+${(state.legacy * 2).toFixed(0)}%</b></div>
+      </div>
+      <div class="card-foot">Base board perk ×1.05 when all directors are at 70+ mood.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    ${vCardHead('Company store', 'Permanent upgrades bought with cash (no real money).')}
+    <div class="grid cols-4">
+      ${shop.map(s => `<div class="card tight">
+        ${vCardHead(`${s.icon} ${s.title}`, s.desc)}
+        ${s.owned ? '<div class="notice small">Purchased.</div>'
+          : `<button class="btn wide ${state.cash >= s.cost ? 'primary' : ''}" data-act="shopBuy" data-item="${s.item}" ${state.cash < s.cost ? 'disabled' : ''}>${money(s.cost)}</button>`}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   SETTINGS
+   ========================================================= */
+function renderSettings() {
+  return `
+  ${vHead('System', 'Settings', 'Everything is stored locally in your browser. Nothing leaves this machine.')}
+  <div class="grid cols-2">
+    <div class="card">
+      ${vCardHead('Company profile')}
+      <div class="row between">
+        <span class="small muted">Company name</span>
+        <button class="btn sm" data-act="rename">Rename — ${esc(state.company)}</button>
+      </div>
+      <div class="divider"></div>
+      <div class="row between">
+        <span class="small muted">Tick speed</span>
+        <div class="chip-bar">
+          ${[[1, '1× (10s)'], [2, '2× (5s)'], [5, '5× (2s)']].map(([v, l]) => `<button class="chip ${(state.settings.speed || 1) === v ? 'active' : ''}" data-act="setSpeed" data-speed="${v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="row between">
+        <span class="small muted">Next tick</span>
+        <b class="mono small" id="settings-next">—</b>
+      </div>
+      <div class="notice mt-2 small">Speeding up ticks keeps earnings per tick the same, but progress happens faster in real time.</div>
+    </div>
+
+    <div class="card">
+      ${vCardHead('Save & backup', 'Your save lives in localStorage on this browser.')}
+      <div class="btn-row">
+        <button class="btn primary" data-act="saveNow">Save now</button>
+        <button class="btn" data-act="exportSave">Export save</button>
+        <button class="btn" data-act="importSave">Import save</button>
+        <button class="btn danger" data-act="resetConfirm">Reset everything</button>
+      </div>
+      <div class="divider"></div>
+      <div class="mini-stats">
+        <div class="mini-stat"><span>Save version</span><b>v${SAVE_VERSION}</b></div>
+        <div class="mini-stat"><span>Played</span><b>${fmt(state.stats.totalTicks, 0)} ticks</b></div>
+        <div class="mini-stat"><span>Best net worth</span><b>${money(state.stats.bestNetWorth)}</b></div>
+      </div>
+      <div class="notice mt-2 small">Export before resetting if you want to keep a backup. Import replaces the current save.</div>
+    </div>
+  </div>
+
+  <div class="grid cols-2 mt-4">
+    <div class="card">
+      ${vCardHead('Developer tools', 'Optional sandbox controls for testing.')}
+      <div class="btn-row">
+        <button class="btn" data-act="tick">Advance 1 tick</button>
+        <button class="btn" data-act="tick10">Advance 10 ticks</button>
+        <button class="btn" data-act="sandbox">Sandbox boost (+$10T)</button>
+      </div>
+      <div class="notice warn mt-2 small">Sandbox unlocks every industry and adds cash. Intended for testing only.</div>
+    </div>
+    <div class="card">
+      ${vCardHead('About')}
+      <p class="small muted">A personal, offline business-empire tycoon inspired by the browser and Roblox management games you shared. All brands, tickers and people are fictional.</p>
+      <div class="mini-stats mt-2">
+        <div class="mini-stat"><span>Group rank</span><b>#${rankInfo().rank && rankInfo().ranked ? rankInfo().rank : '—'}</b></div>
+        <div class="mini-stat"><span>Companies</span><b>${state.businesses.length + state.subsidiaries.list.length}</b></div>
+        <div class="mini-stat"><span>Day</span><b>${state.day}</b></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+   VIEW REGISTRY
+   ========================================================= */
+const VIEWS = {
+  overview: renderOverview,
+  businesses: renderBusinesses,
+  industries: renderIndustries,
+  contracts: renderContracts,
+  market: renderMarket,
+  bank: renderBank,
+  finance: renderFinance,
+  research: renderResearch,
+  subsidiaries: renderSubsidiaries,
+  startups: renderStartups,
+  board: renderBoard,
+  leaderboard: renderLeaderboard,
+  group: renderGroup,
+  settings: renderSettings
+};
+
+window.NAV = NAV;
+window.VIEWS = VIEWS;
+
+</script>
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — UI glue: navigation, rendering, modals, actions
+   ========================================================= */
+
+const ui = { view: 'overview', buyType: 'foodStore', buyRegion: HQ_REGION };
+window.uiState = ui;
+
+let lastModalFocus = null;
+let modalHandlers = [];
+let modalSeq = 0;
+
+/* ---------------- toast ---------------- */
+function toast(msg, type = 'good') {
+  const root = document.getElementById('toast-root');
+  if (!root) return;
+  const div = document.createElement('div');
+  div.className = 'toast ' + (type === 'bad' ? 'bad' : 'good');
+  div.innerHTML = `<span class="t-ico">${type === 'bad' ? '⚠️' : '✅'}</span><span>${esc(msg)}</span>`;
+  root.appendChild(div);
+  setTimeout(() => {
+    div.style.opacity = '0';
+    div.style.transform = 'translateX(10px)';
+    div.style.transition = 'all .25s ease';
+    setTimeout(() => div.remove(), 260);
+  }, 4200);
+  while (root.children.length > 4) root.firstChild.remove();
+}
+window.toast = toast;
+
+/* ---------------- modal ---------------- */
+function openModal({ title, sub = '', body = '', actions = [], wide = false }) {
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  lastModalFocus = document.activeElement;
+  modalHandlers = actions.map(a => a.act);
+  const modalId = 'modal-' + (++modalSeq);
+  root.dataset.modalId = modalId;
+  root.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" data-modal-id="${modalId}" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-head">
+      <div><h2>${esc(title)}</h2>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</div>
+      <button class="modal-close" data-mact="close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">${body}</div>
+    ${actions.length ? `<div class="modal-actions">${actions.map((a, i) => `<button class="btn ${a.cls || ''}" data-mact="${i}">${esc(a.label)}</button>`).join('')}</div>` : ''}
+  </div>`;
+  modalHandlers.push(closeModal);
+  root.classList.add('open');
+  const firstInput = root.querySelector('input,textarea');
+  if (firstInput) setTimeout(() => firstInput.focus(), 30);
+}
+function closeModal() {
+  const root = document.getElementById('modal-root');
+  if (!root) return;
+  root.classList.remove('open');
+  root.innerHTML = '';
+  if (lastModalFocus && typeof lastModalFocus.focus === 'function') {
+    try { lastModalFocus.focus(); } catch (e) { }
+  }
+}
+function confirmModal(title, text, onYes, yesLabel = 'Confirm', cls = 'primary') {
+  openModal({
+    title,
+    sub: 'This action cannot be undone.',
+    body: `<p class="small muted">${text}</p>`,
+    actions: [
+      { label: 'Cancel', cls: 'ghost', act: () => { } },
+      { label: yesLabel, cls, act: onYes }
+    ]
+  });
+}
+
+/* ---------------- header / ticker ---------------- */
+function moneyExact(n) {
+  if (!isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  if (abs >= 1e21) return money(n);
+  return (n < 0 ? '-$' : '$') + Math.round(abs).toLocaleString('en-US');
+}
+
+function updateHeader() {
+  const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  set('h-company', esc(state.company));
+  set('h-status', state.public ? 'Public' : 'Private');
+  const statusEl = document.getElementById('h-status');
+  if (statusEl) statusEl.className = 'badge' + (state.public ? ' public' : '');
+  set('h-day', fmt(state.day, 0));
+  set('h-cash', money(state.cash));
+  set('h-networth', money(netWorth()));
+  const cashEl = document.getElementById('h-cash');
+  if (cashEl) cashEl.title = moneyExact(state.cash);
+  const nwEl = document.getElementById('h-networth');
+  if (nwEl) nwEl.title = moneyExact(netWorth());
+  const profitEl = document.getElementById('h-profit');
+  if (profitEl) {
+    profitEl.textContent = (state.lastProfit >= 0 ? '+' : '') + money(state.lastProfit);
+    profitEl.className = state.lastProfit >= 0 ? 'lime' : 'red';
+    profitEl.title = (state.lastProfit >= 0 ? '+' : '') + moneyExact(state.lastProfit) + ' per tick';
+  }
+  const newsEl = document.getElementById('h-news');
+  if (newsEl && state.news && state.news.effect) {
+    newsEl.innerHTML = `<span class="news-label">MARKET NEWS</span>
+      <span class="news-text">${esc(state.news.effect.text)}</span>
+      <span class="news-effect">${esc(newsEffectText(state.news.effect))}</span>`;
+  }
+  updateCountdown();
+}
+function updateCountdown() {
+  const speed = (state.settings && state.settings.speed) || 1;
+  const span = TICK_MS / speed;
+  const ms = Math.max(0, nextTickAt - Date.now());
+  const el = document.getElementById('h-next');
+  if (el) el.textContent = (ms / 1000).toFixed(ms < 1000 ? 1 : 0) + 's';
+  const el2 = document.getElementById('settings-next');
+  if (el2) el2.textContent = (ms / 1000).toFixed(1) + 's';
+  const fill = document.getElementById('tickbar-fill');
+  if (fill) fill.style.width = Math.min(100, Math.max(0, (1 - ms / span) * 100)).toFixed(2) + '%';
+}
+
+/* ---------------- sidebar ---------------- */
+function renderSidebar() {
+  const root = document.getElementById('sidebar');
+  if (!root) return;
+  root.innerHTML = NAV.map(sec => `<div class="side-section">
+    <div class="side-label">${esc(sec.section)}</div>
+    ${sec.items.map(it => {
+      const tag = typeof it.tag === 'function' ? it.tag() : '';
+      return `<button class="side-item ${ui.view === it.id ? 'active' : ''}" data-nav="${it.id}">
+        <span class="side-icon">${it.icon}</span>
+        <span class="side-text">${esc(it.label)}</span>
+        ${tag ? `<span class="side-tag">${esc(tag)}</span>` : ''}
+      </button>`;
+    }).join('')}
+  </div>`).join('');
+}
+
+/* ---------------- main render ---------------- */
+function viewFromHash() {
+  const id = (location.hash || '').replace(/^#\/?/, '').trim();
+  return VIEWS[id] ? id : null;
+}
+
+function render(force = false) {
+  updateHeader();
+  renderSidebar();
+  const ae = document.activeElement;
+  if (!force && ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && document.getElementById('view')?.contains(ae)) {
+    return;
+  }
+  const view = document.getElementById('view');
+  if (!view) return;
+  const fn = VIEWS[ui.view];
+  if (!fn) { ui.view = 'overview'; return render(force); }
+  const y = window.scrollY;
+  view.innerHTML = fn();
+  if (!force && Math.abs(window.scrollY - y) > 4) window.scrollTo(0, y);
+}
+window.render = render;
+
+function applyNavigation(id) {
+  if (!VIEWS[id]) id = 'overview';
+  ui.view = id;
+  const view = document.getElementById('view');
+  if (view) view.classList.remove('view-enter');
+  render(true);
+  if (view) { void view.offsetWidth; view.classList.add('view-enter'); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function navigate(id) {
+  if (!VIEWS[id]) return;
+  if (location.hash !== '#/' + id) {
+    location.hash = '#/' + id;
+    return;
+  }
+  applyNavigation(id);
+}
+
+window.addEventListener('hashchange', () => {
+  const id = viewFromHash() || 'overview';
+  if (id !== ui.view) applyNavigation(id);
+});
+
+/* ---------------- actions ---------------- */
+function readQty(key) {
+  const el = document.querySelector(`[data-qty-for="${key}"]`);
+  const n = el ? Number(el.value) : 1;
+  return Math.max(1, Math.floor(n || 1));
+}
+function bizName(uid) {
+  const b = state.businesses.find(x => x.uid === uid);
+  return b ? TYPE_BY_ID[b.typeId].name : 'Business';
+}
+
+const ACTIONS = {
+  tick: () => { runTick(); },
+  tick10: () => { for (let i = 0; i < 10; i++) runTick(true); save(); render(true); toast('Advanced 10 ticks.', 'good'); },
+  selectType: ds => { ui.buyType = ds.type; render(true); },
+  selectRegion: ds => { ui.buyRegion = ds.region; render(true); },
+  buyBiz: ds => buyBusiness(ds.type, ds.region),
+  upgradeBiz: ds => upgradeBusiness(ds.uid),
+  sellBiz: ds => {
+    const b = state.businesses.find(x => x.uid === ds.uid);
+    if (!b) return;
+    confirmModal('Sell this business?', `Sell ${bizName(ds.uid)} in ${regionName(b.region)} for ${money(sellValue(b))}? You recover 60% of invested capital.`, () => sellBusiness(ds.uid), 'Sell business', 'danger');
+  },
+  acceptContract: ds => acceptContract(ds.id),
+  cancelContract: ds => {
+    const c = state.contracts.active.find(x => x.id === ds.id);
+    if (!c) return;
+    confirmModal('Cancel this contract?', `Cancel the contract with ${c.buyer}. Missed units already on the books still count against you.`, () => cancelContract(ds.id), 'Cancel contract', 'danger');
+  },
+  buyStock: ds => buyStock(ds.id, readQty('stock-' + ds.id)),
+  sellStock: ds => sellStock(ds.id, readQty('stock-' + ds.id)),
+  goPublic: () => {
+    if (state.public) return;
+    const proceeds = netWorth() * 1.4 * 0.2;
+    confirmModal('Take the group public?', `IPO at a 1.4× valuation. You sell 20% of the company and raise roughly ${money(proceeds)} in cash. Dividends will be paid from profit every tick.`, () => goPublic(), 'List the company');
+  },
+  bankBorrow: ds => bankBorrow(ds.pct),
+  bankRepay: ds => bankRepay(ds.pct),
+  bankSave: ds => bankSave(ds.pct),
+  bankWithdraw: ds => bankWithdraw(ds.pct),
+  buyResearch: ds => buyResearch(ds.id),
+  buildProject: ds => buildProject(ds.id),
+  foundSub: () => {
+    const cost = Math.max(1000000, state.cash * 0.1);
+    confirmModal('Found a new subsidiary?', `Seed a new subsidiary with ${money(cost)} cash. It will add value and profit to the group.`, () => foundSubsidiary(), 'Found subsidiary');
+  },
+  buySub: ds => buySubsidiary(ds.id),
+  buyStake: ds => buyStake(ds.id),
+  sellStake: ds => sellStake(ds.id),
+  resolveInbox: ds => resolveInbox(ds.id, Number(ds.choice)),
+  joinGroup: ds => joinGroup(ds.key),
+  claimFree: () => claimFreeReward(),
+  claimDaily: () => claimDaily(),
+  shopBuy: ds => shopBuy(ds.item),
+  sandbox: () => {
+    confirmModal('Apply sandbox boost?', 'Adds $10,000,000,000,000 cash and unlocks every industry. Intended for testing.', () => sandboxBoost(), 'Apply boost');
+  },
+  saveNow: () => { save(); toast('Game saved.', 'good'); },
+  setSpeed: ds => {
+    const n = Number(ds.speed) || 1;
+    state.settings.speed = n;
+    nextTickAt = Date.now() + TICK_MS / n;
+    save();
+    render(true);
+    toast(`Tick speed set to ${n}×.`, 'good');
+  },
+  rename: () => {
+    openModal({
+      title: 'Rename company',
+      sub: 'Up to 12 characters. Letters, numbers and spaces.',
+      body: `<label class="small muted" for="inp-rename">Company name</label>
+        <input id="inp-rename" class="qty" style="width:100%;margin-top:6px;text-align:left;font-size:14px;padding:9px 10px" maxlength="12" value="${esc(state.company)}" />`,
+      actions: [
+        { label: 'Cancel', cls: 'ghost', act: () => { } },
+        {
+          label: 'Save name', cls: 'primary', act: () => {
+            const el = document.getElementById('inp-rename');
+            const name = (el ? el.value : '').trim().replace(/\s+/g, ' ').slice(0, 12);
+            if (!name) { toast('Company name cannot be empty.', 'bad'); return; }
+            state.company = name;
+            save(); render(true);
+            toast('Company renamed to ' + name + '.', 'good');
+          }
+        }
+      ]
+    });
+  },
+  exportSave: () => {
+    save();
+    const text = JSON.stringify(state);
+    try {
+      const link = document.createElement('a');
+      link.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(text);
+      link.download = `zen-corporate-save-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast('Save exported.', 'good');
+    } catch (e) {
+      openModal({ title: 'Your save', body: `<textarea class="qty" style="width:100%;height:220px;text-align:left;font-size:10px">${esc(text)}</textarea>` });
+    }
+  },
+  importSave: () => {
+    openModal({
+      title: 'Import save',
+      sub: 'Paste an exported save file. This replaces your current group.',
+      body: `<textarea id="inp-import" class="qty" style="width:100%;height:200px;text-align:left;font-size:10px" placeholder="Paste JSON here…"></textarea>`,
+      actions: [
+        { label: 'Cancel', cls: 'ghost', act: () => { } },
+        {
+          label: 'Import & reload', cls: 'primary', act: () => {
+            const el = document.getElementById('inp-import');
+            try {
+              const data = JSON.parse(el.value);
+              if (!data || typeof data !== 'object' || !data.company) throw new Error('bad');
+              localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+              location.reload();
+            } catch (e) {
+              toast('That save file is not valid.', 'bad');
+            }
+          }
+        }
+      ]
+    });
+  },
+  resetConfirm: () => {
+    confirmModal('Reset everything?', 'All progress, cash and companies will be deleted from this browser. Export a backup first if you want to keep it.', () => resetGame(), 'Reset save', 'danger');
+  },
+  installApp: async () => {
+    const A = window.AppInstall;
+    if (!A) return;
+    if (!A.canPrompt()) { ACTIONS.installGuide(); return; }
+    const accepted = await A.prompt();
+    if (accepted) {
+      markInstalled();
+      render(true);
+    } else {
+      toast('Install cancelled. Try again from the browser menu.', 'bad');
+    }
+  },
+  installGuide: () => {
+    const A = window.AppInstall || {};
+    const link = A.publicLink ? A.publicLink() : '';
+    const p = A.platform ? A.platform() : 'other';
+    const row = (icon, title, steps) => `<div class="card tight" style="margin-bottom:8px">
+      <div class="row" style="margin-bottom:6px"><span class="icon-square sm">${icon}</span><b class="small">${title}</b></div>
+      <ol class="small muted" style="margin:0;padding-left:18px;display:grid;gap:3px">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    </div>`;
+    openModal({
+      title: 'Install CORPORATE',
+      sub: 'One link for phone and laptop — installs like a real app and works offline.',
+      wide: true,
+      body: `
+        ${link ? `<div class="notice small" style="word-break:break-all;margin-bottom:10px">🔗 <span>${esc(link)}</span></div>`
+          : `<div class="notice warn small" style="margin-bottom:10px">Yeh local file se khula hai. Install ke liye game ko HTTPS link se kholna padta hai (GitHub Pages / Netlify). “Download offline file” abhi bhi kaam karega.</div>`}
+        ${row('🤖', 'Android', ['Link ko Chrome mein kholo.', 'Upar right ⋮ menu → “Add to Home screen” / “Install app”.', 'Confirm karo — icon home screen par aa jayega aur offline chalega.'])}
+        ${row('🪟', 'Windows', ['Link ko Edge ya Chrome mein kholo.', 'Address bar ke install icon par click karo, ya ⋮ → Apps → “Install this site as an app”.', 'Start menu / taskbar par pin kar do.'])}
+        ${row('🍎', 'iPhone / iPad', ['Link ko Safari mein kholo.', 'Share button dabao.', '“Add to Home Screen” choose karo.'])}
+        <div class="notice small">Save progress har device par alag hota hai. Settings se save export/import kar sakte ho.</div>
+      `,
+      actions: [
+        ...(A.canPrompt && A.canPrompt() ? [{ label: 'Install now', cls: 'primary', act: async () => { const ok = await A.prompt(); if (ok) { markInstalled(); render(true); } } }] : []),
+        ...(link ? [{ label: 'Copy link', cls: 'ghost', act: () => copyText(link) }] : []),
+        { label: 'Download offline file', cls: 'ghost', act: () => { location.href = 'corporate-offline.html'; } },
+        { label: 'Close', cls: 'ghost', act: () => { } }
+      ]
+    });
+  }
+};
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('Link copied.', 'good');
+    return;
+  } catch (e) { /* fall through */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('Link copied.', 'good'); }
+  catch (err) { toast('Copy failed — link select karke copy karo.', 'bad'); }
+  ta.remove();
+}
+
+/* ---------------- event delegation ---------------- */
+document.addEventListener('click', e => {
+  const mact = e.target.closest('[data-mact]');
+  if (mact) {
+    if (mact.dataset.mact === 'close') { closeModal(); return; }
+    const idx = Number(mact.dataset.mact);
+    const fn = modalHandlers[idx];
+    const root = document.getElementById('modal-root');
+    const beforeId = root ? root.dataset.modalId : null;
+    if (typeof fn === 'function') {
+      try { fn(); } catch (err) { console.error(err); toast('Something went wrong.', 'bad'); }
+    }
+    // Only close if the handler did not open a different modal.
+    const afterId = root ? root.dataset.modalId : null;
+    if (afterId === beforeId && root && root.classList.contains('open')) closeModal();
+    return;
+  }
+  if (e.target.id === 'modal-root') { closeModal(); return; }
+
+  const nav = e.target.closest('[data-nav]');
+  if (nav) { navigate(nav.dataset.nav); return; }
+
+  const act = e.target.closest('[data-act]');
+  if (act) {
+    const fn = ACTIONS[act.dataset.act];
+    if (typeof fn === 'function') {
+      try { fn(act.dataset, act); } catch (err) { console.error(err); toast('Action failed: ' + err.message, 'bad'); }
+    }
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Enter' && document.getElementById('modal-root')?.classList.contains('open')) {
+    const inp = document.activeElement;
+    if (inp && inp.id === 'inp-rename') {
+      const saveBtn = [...document.querySelectorAll('#modal-root [data-mact]')].find(b => b.textContent.includes('Save name'));
+      if (saveBtn) saveBtn.click();
+    }
+  }
+});
+
+/* ---------------- welcome / boot hooks ---------------- */
+function showWelcome() {
+  if (state.flags.welcomed) return;
+  openModal({
+    title: 'Welcome, CEO',
+    sub: 'A quick tour of your new group.',
+    body: `<div class="stack" style="gap:10px">
+      <div class="notice">🏢 <span><b>Open businesses</b> in Asia-Pacific. Stores sell, factories produce, services earn flat profit.</span></div>
+      <div class="notice">📦 <span><b>Sign wholesale contracts</b> to move surplus output at premium prices. Deliver 80%+ for a completion bonus.</span></div>
+      <div class="notice">📈 <span><b>Research, subsidiaries, startups and stocks</b> compound your group net worth. Climb the global top 50.</span></div>
+      <div class="notice warn">⏱️ <span>One tick every 10 seconds. Progress saves automatically in this browser.</span></div>
+    </div>`,
+    actions: [{
+      label: 'Start building', cls: 'primary', act: () => {
+        state.flags.welcomed = true;
+        save();
+        render(true);
+      }
+    }]
+  });
+}
+
+function bootUI() {
+  loadState();
+  const initial = viewFromHash();
+  if (initial) ui.view = initial;
+  render(true);
+  if (ui.view !== 'overview' && document.getElementById('view')) {
+    const view = document.getElementById('view');
+    view.classList.add('view-enter');
+  }
+  showWelcome();
+
+  const loop = () => {
+    if (Date.now() >= nextTickAt) {
+      runTick();
+      nextTickAt = Date.now() + TICK_MS / (state.settings.speed || 1);
+      const fill = document.getElementById('tickbar-fill');
+      if (fill) {
+        fill.classList.remove('tick-done');
+        void fill.offsetWidth;
+        fill.classList.add('tick-done');
+      }
+    }
+  };
+  setInterval(loop, 120);
+  setInterval(updateCountdown, 250);
+  setInterval(() => { if (!document.hidden) save(); }, 15000);
+  window.addEventListener('beforeunload', save);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) save();
+    else { updateCountdown(); render(true); }
+  });
+  window.stateReady = true;
+}
+
+window.bootUI = bootUI;
+
+</script>
+  <script>
+'use strict';
+
+/* =========================================================
+   CORPORATE — bootstrap
+   ========================================================= */
+
+(function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+})();
+
+(function start() {
+  try {
+    bootUI();
+  } catch (err) {
+    console.error(err);
+    const view = document.getElementById('view');
+    if (view) {
+      view.innerHTML = `<div class="card" style="margin-top:24px">
+        <h2 style="margin-bottom:8px">The game failed to start</h2>
+        <p class="small muted">${esc(err.message || String(err))}</p>
+        <p class="small muted">Open the browser console for details, or reset your save from Settings &rarr; Reset everything.</p>
+        <button class="btn danger mt-2" data-act="resetConfirm">Reset save</button>
+      </div>`;
+    }
+  }
+})();
+
+</script>
+</body>
+</html>

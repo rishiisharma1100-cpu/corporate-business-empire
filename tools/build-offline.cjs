@@ -1,0 +1,39 @@
+'use strict';
+
+/* =========================================================
+   CORPORATE — build a single-file offline copy
+   Usage: node tools/build-offline.js
+   Output: corporate-offline.html (double-click to play)
+   ========================================================= */
+
+const fs = require('fs');
+const path = require('path');
+
+const root = path.join(__dirname, '..');
+const read = p => fs.readFileSync(path.join(root, p), 'utf8');
+
+let html = read('index.html');
+const css = read('styles.css');
+const scripts = ['install.js', 'data.js', 'engine.js', 'views.js', 'ui.js', 'main.js'];
+
+html = html.replace('<link rel="stylesheet" href="styles.css" />', () => `<style>\n${css}\n</style>`);
+
+// Strip things that only make sense on a hosted origin.
+html = html.replace(/\s*<link rel="manifest"[^>]*>/, '');
+html = html.replace(/\s*<link rel="apple-touch-icon"[^>]*>/, '');
+html = html.replace(/\s*<link rel="icon" type="image\/png"[^>]*>/, '');
+
+for (const file of scripts) {
+  const src = read(path.join('js', file));
+  const needle = `<script src="js/${file}"></script>`;
+  if (!html.includes(needle)) throw new Error('Script tag not found: ' + file);
+  if (src.includes('</script')) throw new Error('Cannot inline script containing </script>: ' + file);
+  html = html.replace(needle, () => `<script>\n${src}\n</script>`);
+}
+
+html = html.replace('<body>', '<body>\n  <script>window.ZEN_OFFLINE_FILE = true;</script>');
+
+const out = path.join(root, 'corporate-offline.html');
+fs.writeFileSync(out, html, 'utf8');
+const kb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
+console.log(`Built corporate-offline.html (${kb} KB)`);
