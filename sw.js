@@ -4,7 +4,7 @@
    CORPORATE — service worker (offline cache)
    ========================================================= */
 
-const CACHE = 'zen-corporate-v8';
+const CACHE = 'zen-corporate-v9';
 const ASSETS = [
   './',
   './index.html',

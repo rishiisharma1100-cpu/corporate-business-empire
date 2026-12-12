@@ -393,16 +393,22 @@ td.tight,th.tight{padding-left:6px;padding-right:6px}
   .span-3{grid-column:span 2}
 }
 @media(max-width:820px){
-  .topbar{grid-template-columns:1fr auto;padding:9px 12px;gap:8px}
-  .brand-name{max-width:90px;font-size:19px}
-  .stats{gap:0}
-  .stat{padding:2px 7px;min-width:0}
-  .stat:nth-child(2){display:none}
-  .stat span{font-size:8px}
-  .stat b{font-size:11px}
+  .topbar{grid-template-columns:1fr auto;padding:8px 12px 0;gap:4px 8px}
+  .brand-name{max-width:120px;font-size:19px}
+  .news-ticker{margin-top:0}
+  .stats{
+    grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:0;width:auto;margin:2px -12px 0;padding:5px 12px 6px;
+    border-top:1px solid var(--line);justify-self:stretch;
+  }
+  .stat{padding:0 8px;min-width:0;overflow:hidden;border-left:1px solid var(--line)}
+  .stat:first-child{display:none}
+  .stat:nth-child(2){border-left:0;padding-left:0}
+  .stat span{font-size:7.5px;letter-spacing:.07em;overflow:hidden;text-overflow:ellipsis}
+  .stat b{font-size:12px;overflow:hidden;text-overflow:ellipsis}
   .shell{grid-template-columns:1fr}
   .sidebar{
-    position:sticky;top:52px;height:auto;z-index:30;display:flex;gap:4px;overflow-x:auto;
+    position:static;height:auto;z-index:30;display:flex;gap:4px;overflow-x:auto;
     padding:8px 10px;border-right:0;border-bottom:1px solid var(--line);background:rgba(6,13,9,.94);
   }
   .side-section{display:flex;gap:4px;margin:0}
@@ -423,7 +429,8 @@ td.tight,th.tight{padding-left:6px;padding-right:6px}
 }
 @media(max-width:560px){
   .news-ticker{display:none}
-  .stat:nth-child(4){display:none}
+  .stat span{font-size:7px}
+  .stat b{font-size:11px}
   .btn{padding:6px 9px;font-size:10.5px}
   .kpi-value{font-size:16px}
   .hero-strip{padding:13px}
@@ -461,7 +468,48 @@ tr.tr-active{background:rgba(183,255,90,.07)}
 @media(max-width:820px){
   .side-item{min-height:34px;display:inline-flex;align-items:center}
   .tickbar{height:2px}
+  .main{padding-bottom:112px}
+  .toast-root{bottom:86px}
 }
+
+/* ---------- Mobile quick-buy bar ---------- */
+.mobile-buy-bar{display:none}
+@media(max-width:820px){
+  .mobile-buy-bar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:36;gap:10px;align-items:center;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));
+    background:rgba(6,13,9,.97);border-top:1px solid var(--line-2);
+    backdrop-filter:blur(14px);box-shadow:0 -12px 30px rgba(0,0,0,.45);
+  }
+  .mobile-buy-bar .mbb-main{flex:1;min-width:0}
+  .mobile-buy-bar .mbb-title{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-buy-bar .mbb-sub{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mobile-buy-bar .btn{flex:0 0 auto;min-height:36px}
+}
+
+/* ---------- Clickable business picker rows ---------- */
+tr.pick-row{cursor:pointer}
+tr.pick-row:hover{background:rgba(183,255,90,.055)}
+tr.pick-row td:first-child{position:relative}
+tbody tr.pick-row .row-main{font-weight:650}
+
+/* ---------- Cash increase pop ---------- */
+@keyframes cashPop{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.09);color:var(--lime);text-shadow:0 0 14px rgba(183,255,90,.55)}
+  100%{transform:scale(1)}
+}
+#h-cash.cash-pop{animation:cashPop .55s cubic-bezier(.22,.82,.3,1);display:inline-block}
+#h-profit.profit-pop{animation:cashPop .55s cubic-bezier(.22,.82,.3,1);display:inline-block}
+
+/* ---------- Update bar ---------- */
+.update-bar{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);z-index:120;
+  display:flex;align-items:center;gap:10px;padding:8px 10px 8px 14px;border-radius:12px;
+  background:rgba(13,26,19,.98);border:1px solid rgba(183,255,90,.45);
+  box-shadow:var(--shadow);font-size:11.5px;animation:slide .25s ease;
+}
+.update-bar span{white-space:nowrap}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important;scroll-behavior:auto!important}
@@ -2355,12 +2403,15 @@ function renderBusinesses() {
   const typeId = ui.buyType || 'foodStore';
   const region = REGIONS[regionId];
   const selected = TYPE_BY_ID[typeId];
+  const selectedCost = businessCost(typeId, regionId);
+  const slotsFull = state.businesses.length >= businessSlots();
+  const canBuy = !slotsFull && state.cash >= selectedCost && isIndustryUnlocked(selected.industry);
 
   const typeRows = TYPES.filter(t => isIndustryUnlocked(t.industry)).map(t => {
     const cost = businessCost(t.id, regionId);
     const net = estNet(t, regionId);
     const locked = !isIndustryUnlocked(t.industry);
-    return `<tr class="${typeId === t.id ? 'tr-active' : ''} ${locked ? 'unlock-lock' : ''}">
+    return `<tr class="pick-row ${typeId === t.id ? 'tr-active' : ''} ${locked ? 'unlock-lock' : ''}" data-act="pickType" data-type="${t.id}">
       <td>
         <div class="row">
           <span class="icon-square sm">${INDUSTRIES[t.industry].icon}</span>
@@ -2371,10 +2422,10 @@ function renderBusinesses() {
         </div>
       </td>
       <td class="num">${money(cost)}</td>
-      <td class="num">${t.units ? fmt(t.units * region.mult, 0) + '/t' : '—'}</td>
-      <td class="num">${money(t.wage * region.wage)}</td>
+      <td class="num hide-m">${t.units ? fmt(t.units * region.mult, 0) + '/t' : '—'}</td>
+      <td class="num hide-m">${money(t.wage * region.wage)}</td>
       <td class="num ${net >= 0 ? 'lime' : 'red'}">${money(net)}</td>
-      <td class="num"><button class="btn sm ${typeId === t.id ? 'primary' : ''}" data-act="selectType" data-type="${t.id}">Select</button></td>
+      <td class="num"><button class="btn sm ${typeId === t.id ? 'primary' : ''}" data-act="selectType" data-type="${t.id}">${typeId === t.id ? '✓' : 'Select'}</button></td>
     </tr>`;
   }).join('');
 
@@ -2394,8 +2445,8 @@ function renderBusinesses() {
         </div>
       </td>
       <td class="num">${t.units ? fmt(bizCapacity(b) || bizOutput(b), 0) + '/t' : money(serviceProfit(b))}</td>
-      <td class="num">${money(bizWage(b))}</td>
-      <td class="num">${money(b.invested)}</td>
+      <td class="num hide-m">${money(bizWage(b))}</td>
+      <td class="num hide-m">${money(b.invested)}</td>
       <td class="num"><button class="btn sm" data-act="upgradeBiz" data-uid="${b.uid}" ${state.cash < up ? 'disabled' : ''}>Upgrade · ${money(up)}</button></td>
       <td class="num"><button class="btn sm danger" data-act="sellBiz" data-uid="${b.uid}">Sell · ${money(sellValue(b))}</button></td>
     </tr>`;
@@ -2405,13 +2456,13 @@ function renderBusinesses() {
   ${vHead('Operations', 'Businesses', `Every site adds output, capacity or profit. Level them up for compounding returns.`,
     `<span class="pill">${state.businesses.length} / ${businessSlots()} slots</span>`)}
   <div class="card mb-4">
-    ${vCardHead('Expand your group', 'Pick a business type, choose a region, then open the site.',
+    ${vCardHead('Expand your group', 'Tap a row to select a business type, choose a region, then open the site.',
       `<div class="chip-bar">
         ${REGION_IDS.map(id => `<button class="chip ${id === regionId ? 'active' : ''}" data-act="selectRegion" data-region="${id}">${esc(REGIONS[id].name)}</button>`).join('')}
       </div>`)}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Business type</th><th class="num">Cost (${esc(region.short)})</th><th class="num">Units / tick</th><th class="num">Wages</th><th class="num">Est. net / tick</th><th></th></tr></thead>
+        <thead><tr><th>Business type</th><th class="num">Cost (${esc(region.short)})</th><th class="num hide-m">Units / tick</th><th class="num hide-m">Wages</th><th class="num">Est. net / tick</th><th></th></tr></thead>
         <tbody>${typeRows}</tbody>
       </table>
     </div>
@@ -2419,14 +2470,14 @@ function renderBusinesses() {
       <div class="small muted">
         Selected: <b>${esc(selected.name)}</b> in <b>${esc(region.name)}</b>
         · Region multiplier ×${region.mult.toFixed(2)}
-        · build cost <b class="mono">${money(businessCost(typeId, regionId))}</b>
+        · build cost <b class="mono">${money(selectedCost)}</b>
       </div>
       <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}"
-        ${state.businesses.length >= businessSlots() || state.cash < businessCost(typeId, regionId) ? 'disabled' : ''}>
-        Buy ${esc(selected.name)} — ${money(businessCost(typeId, regionId))}
+        ${canBuy ? '' : 'disabled'}>
+        Buy ${esc(selected.name)} — ${money(selectedCost)}
       </button>
     </div>
-    ${state.businesses.length >= businessSlots() ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
+    ${slotsFull ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
     ${!isIndustryUnlocked(selected.industry) ? `<div class="notice warn mt-2">${esc(INDUSTRIES[selected.industry].name)} unlocks at ${money(INDUSTRY_UNLOCKS[selected.industry])} net worth.</div>` : ''}
   </div>
 
@@ -2434,9 +2485,17 @@ function renderBusinesses() {
     ${vCardHead('Your sites', `${owned.length} businesses across ${new Set(owned.map(b => b.region)).size} regions`,
       `<span class="small muted">Invested ${money(owned.reduce((s, b) => s + b.invested, 0))}</span>`)}
     ${owned.length ? `<div class="table-wrap"><table>
-      <thead><tr><th>Business</th><th class="num">Output / revenue</th><th class="num">Wages</th><th class="num">Invested</th><th class="num">Upgrade</th><th></th></tr></thead>
+      <thead><tr><th>Business</th><th class="num">Output / revenue</th><th class="num hide-m">Wages</th><th class="num hide-m">Invested</th><th class="num">Upgrade</th><th></th></tr></thead>
       <tbody>${ownedRows}</tbody>
     </table></div>` : vEmpty('🏢', 'No sites yet. Buy your first business above.')}
+  </div>
+
+  <div class="mobile-buy-bar">
+    <div class="mbb-main">
+      <div class="mbb-title">${esc(selected.name)} · ${esc(region.short)}</div>
+      <div class="mbb-sub">${money(selectedCost)} · net ${money(estNet(selected, regionId))}/tick · ${state.businesses.length}/${businessSlots()} slots${slotsFull ? ' · slots full' : (!canBuy && isIndustryUnlocked(selected.industry) ? ' · need cash' : '')}</div>
+    </div>
+    <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}" ${canBuy ? '' : 'disabled'}>Buy</button>
   </div>`;
 }
 
@@ -3331,8 +3390,17 @@ function moneyExact(n) {
   return (n < 0 ? '-$' : '$') + Math.round(abs).toLocaleString('en-US');
 }
 
+let lastHeaderCash = null;
+let lastHeaderProfit = null;
+
 function updateHeader() {
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const pulse = (el, cls) => {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  };
   set('h-company', esc(state.company));
   set('h-status', state.public ? 'Public' : 'Private');
   const statusEl = document.getElementById('h-status');
@@ -3341,7 +3409,11 @@ function updateHeader() {
   set('h-cash', money(state.cash));
   set('h-networth', money(netWorth()));
   const cashEl = document.getElementById('h-cash');
-  if (cashEl) cashEl.title = moneyExact(state.cash);
+  if (cashEl) {
+    cashEl.title = moneyExact(state.cash) + (state.lastProfit ? ' · last tick ' + (state.lastProfit >= 0 ? '+' : '') + moneyExact(state.lastProfit) : '');
+    if (lastHeaderCash !== null && Math.abs(state.cash - lastHeaderCash) > 0.005) pulse(cashEl, 'cash-pop');
+  }
+  lastHeaderCash = state.cash;
   const nwEl = document.getElementById('h-networth');
   if (nwEl) nwEl.title = moneyExact(netWorth());
   const profitEl = document.getElementById('h-profit');
@@ -3349,7 +3421,9 @@ function updateHeader() {
     profitEl.textContent = (state.lastProfit >= 0 ? '+' : '') + money(state.lastProfit);
     profitEl.className = state.lastProfit >= 0 ? 'lime' : 'red';
     profitEl.title = (state.lastProfit >= 0 ? '+' : '') + moneyExact(state.lastProfit) + ' per tick';
+    if (lastHeaderProfit !== null && Math.abs(state.lastProfit - lastHeaderProfit) > 0.005) pulse(profitEl, 'profit-pop');
   }
+  lastHeaderProfit = state.lastProfit;
   const newsEl = document.getElementById('h-news');
   if (newsEl && state.news && state.news.effect) {
     newsEl.innerHTML = `<span class="news-label">MARKET NEWS</span>
@@ -3449,6 +3523,7 @@ const ACTIONS = {
   tick: () => { runTick(); },
   tick10: () => { for (let i = 0; i < 10; i++) runTick(true); save(); render(true); toast('Advanced 10 ticks.', 'good'); },
   selectType: ds => { ui.buyType = ds.type; render(true); },
+  pickType: ds => { if (ui.buyType !== ds.type) { ui.buyType = ds.type; render(true); } },
   selectRegion: ds => { ui.buyRegion = ds.region; render(true); },
   buyBiz: ds => buyBusiness(ds.type, ds.region),
   upgradeBiz: ds => upgradeBusiness(ds.uid),

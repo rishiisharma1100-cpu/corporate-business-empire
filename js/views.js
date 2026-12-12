@@ -263,12 +263,15 @@ function renderBusinesses() {
   const typeId = ui.buyType || 'foodStore';
   const region = REGIONS[regionId];
   const selected = TYPE_BY_ID[typeId];
+  const selectedCost = businessCost(typeId, regionId);
+  const slotsFull = state.businesses.length >= businessSlots();
+  const canBuy = !slotsFull && state.cash >= selectedCost && isIndustryUnlocked(selected.industry);
 
   const typeRows = TYPES.filter(t => isIndustryUnlocked(t.industry)).map(t => {
     const cost = businessCost(t.id, regionId);
     const net = estNet(t, regionId);
     const locked = !isIndustryUnlocked(t.industry);
-    return `<tr class="${typeId === t.id ? 'tr-active' : ''} ${locked ? 'unlock-lock' : ''}">
+    return `<tr class="pick-row ${typeId === t.id ? 'tr-active' : ''} ${locked ? 'unlock-lock' : ''}" data-act="pickType" data-type="${t.id}">
       <td>
         <div class="row">
           <span class="icon-square sm">${INDUSTRIES[t.industry].icon}</span>
@@ -279,10 +282,10 @@ function renderBusinesses() {
         </div>
       </td>
       <td class="num">${money(cost)}</td>
-      <td class="num">${t.units ? fmt(t.units * region.mult, 0) + '/t' : '—'}</td>
-      <td class="num">${money(t.wage * region.wage)}</td>
+      <td class="num hide-m">${t.units ? fmt(t.units * region.mult, 0) + '/t' : '—'}</td>
+      <td class="num hide-m">${money(t.wage * region.wage)}</td>
       <td class="num ${net >= 0 ? 'lime' : 'red'}">${money(net)}</td>
-      <td class="num"><button class="btn sm ${typeId === t.id ? 'primary' : ''}" data-act="selectType" data-type="${t.id}">Select</button></td>
+      <td class="num"><button class="btn sm ${typeId === t.id ? 'primary' : ''}" data-act="selectType" data-type="${t.id}">${typeId === t.id ? '✓' : 'Select'}</button></td>
     </tr>`;
   }).join('');
 
@@ -302,8 +305,8 @@ function renderBusinesses() {
         </div>
       </td>
       <td class="num">${t.units ? fmt(bizCapacity(b) || bizOutput(b), 0) + '/t' : money(serviceProfit(b))}</td>
-      <td class="num">${money(bizWage(b))}</td>
-      <td class="num">${money(b.invested)}</td>
+      <td class="num hide-m">${money(bizWage(b))}</td>
+      <td class="num hide-m">${money(b.invested)}</td>
       <td class="num"><button class="btn sm" data-act="upgradeBiz" data-uid="${b.uid}" ${state.cash < up ? 'disabled' : ''}>Upgrade · ${money(up)}</button></td>
       <td class="num"><button class="btn sm danger" data-act="sellBiz" data-uid="${b.uid}">Sell · ${money(sellValue(b))}</button></td>
     </tr>`;
@@ -313,13 +316,13 @@ function renderBusinesses() {
   ${vHead('Operations', 'Businesses', `Every site adds output, capacity or profit. Level them up for compounding returns.`,
     `<span class="pill">${state.businesses.length} / ${businessSlots()} slots</span>`)}
   <div class="card mb-4">
-    ${vCardHead('Expand your group', 'Pick a business type, choose a region, then open the site.',
+    ${vCardHead('Expand your group', 'Tap a row to select a business type, choose a region, then open the site.',
       `<div class="chip-bar">
         ${REGION_IDS.map(id => `<button class="chip ${id === regionId ? 'active' : ''}" data-act="selectRegion" data-region="${id}">${esc(REGIONS[id].name)}</button>`).join('')}
       </div>`)}
     <div class="table-wrap">
       <table>
-        <thead><tr><th>Business type</th><th class="num">Cost (${esc(region.short)})</th><th class="num">Units / tick</th><th class="num">Wages</th><th class="num">Est. net / tick</th><th></th></tr></thead>
+        <thead><tr><th>Business type</th><th class="num">Cost (${esc(region.short)})</th><th class="num hide-m">Units / tick</th><th class="num hide-m">Wages</th><th class="num">Est. net / tick</th><th></th></tr></thead>
         <tbody>${typeRows}</tbody>
       </table>
     </div>
@@ -327,14 +330,14 @@ function renderBusinesses() {
       <div class="small muted">
         Selected: <b>${esc(selected.name)}</b> in <b>${esc(region.name)}</b>
         · Region multiplier ×${region.mult.toFixed(2)}
-        · build cost <b class="mono">${money(businessCost(typeId, regionId))}</b>
+        · build cost <b class="mono">${money(selectedCost)}</b>
       </div>
       <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}"
-        ${state.businesses.length >= businessSlots() || state.cash < businessCost(typeId, regionId) ? 'disabled' : ''}>
-        Buy ${esc(selected.name)} — ${money(businessCost(typeId, regionId))}
+        ${canBuy ? '' : 'disabled'}>
+        Buy ${esc(selected.name)} — ${money(selectedCost)}
       </button>
     </div>
-    ${state.businesses.length >= businessSlots() ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
+    ${slotsFull ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
     ${!isIndustryUnlocked(selected.industry) ? `<div class="notice warn mt-2">${esc(INDUSTRIES[selected.industry].name)} unlocks at ${money(INDUSTRY_UNLOCKS[selected.industry])} net worth.</div>` : ''}
   </div>
 
@@ -342,9 +345,17 @@ function renderBusinesses() {
     ${vCardHead('Your sites', `${owned.length} businesses across ${new Set(owned.map(b => b.region)).size} regions`,
       `<span class="small muted">Invested ${money(owned.reduce((s, b) => s + b.invested, 0))}</span>`)}
     ${owned.length ? `<div class="table-wrap"><table>
-      <thead><tr><th>Business</th><th class="num">Output / revenue</th><th class="num">Wages</th><th class="num">Invested</th><th class="num">Upgrade</th><th></th></tr></thead>
+      <thead><tr><th>Business</th><th class="num">Output / revenue</th><th class="num hide-m">Wages</th><th class="num hide-m">Invested</th><th class="num">Upgrade</th><th></th></tr></thead>
       <tbody>${ownedRows}</tbody>
     </table></div>` : vEmpty('🏢', 'No sites yet. Buy your first business above.')}
+  </div>
+
+  <div class="mobile-buy-bar">
+    <div class="mbb-main">
+      <div class="mbb-title">${esc(selected.name)} · ${esc(region.short)}</div>
+      <div class="mbb-sub">${money(selectedCost)} · net ${money(estNet(selected, regionId))}/tick · ${state.businesses.length}/${businessSlots()} slots${slotsFull ? ' · slots full' : (!canBuy && isIndustryUnlocked(selected.industry) ? ' · need cash' : '')}</div>
+    </div>
+    <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}" ${canBuy ? '' : 'disabled'}>Buy</button>
   </div>`;
 }
 

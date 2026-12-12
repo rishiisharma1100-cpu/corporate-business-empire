@@ -79,8 +79,17 @@ function moneyExact(n) {
   return (n < 0 ? '-$' : '$') + Math.round(abs).toLocaleString('en-US');
 }
 
+let lastHeaderCash = null;
+let lastHeaderProfit = null;
+
 function updateHeader() {
   const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
+  const pulse = (el, cls) => {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  };
   set('h-company', esc(state.company));
   set('h-status', state.public ? 'Public' : 'Private');
   const statusEl = document.getElementById('h-status');
@@ -89,7 +98,11 @@ function updateHeader() {
   set('h-cash', money(state.cash));
   set('h-networth', money(netWorth()));
   const cashEl = document.getElementById('h-cash');
-  if (cashEl) cashEl.title = moneyExact(state.cash);
+  if (cashEl) {
+    cashEl.title = moneyExact(state.cash) + (state.lastProfit ? ' · last tick ' + (state.lastProfit >= 0 ? '+' : '') + moneyExact(state.lastProfit) : '');
+    if (lastHeaderCash !== null && Math.abs(state.cash - lastHeaderCash) > 0.005) pulse(cashEl, 'cash-pop');
+  }
+  lastHeaderCash = state.cash;
   const nwEl = document.getElementById('h-networth');
   if (nwEl) nwEl.title = moneyExact(netWorth());
   const profitEl = document.getElementById('h-profit');
@@ -97,7 +110,9 @@ function updateHeader() {
     profitEl.textContent = (state.lastProfit >= 0 ? '+' : '') + money(state.lastProfit);
     profitEl.className = state.lastProfit >= 0 ? 'lime' : 'red';
     profitEl.title = (state.lastProfit >= 0 ? '+' : '') + moneyExact(state.lastProfit) + ' per tick';
+    if (lastHeaderProfit !== null && Math.abs(state.lastProfit - lastHeaderProfit) > 0.005) pulse(profitEl, 'profit-pop');
   }
+  lastHeaderProfit = state.lastProfit;
   const newsEl = document.getElementById('h-news');
   if (newsEl && state.news && state.news.effect) {
     newsEl.innerHTML = `<span class="news-label">MARKET NEWS</span>
@@ -197,6 +212,7 @@ const ACTIONS = {
   tick: () => { runTick(); },
   tick10: () => { for (let i = 0; i < 10; i++) runTick(true); save(); render(true); toast('Advanced 10 ticks.', 'good'); },
   selectType: ds => { ui.buyType = ds.type; render(true); },
+  pickType: ds => { if (ui.buyType !== ds.type) { ui.buyType = ds.type; render(true); } },
   selectRegion: ds => { ui.buyRegion = ds.region; render(true); },
   buyBiz: ds => buyBusiness(ds.type, ds.region),
   upgradeBiz: ds => upgradeBusiness(ds.uid),
