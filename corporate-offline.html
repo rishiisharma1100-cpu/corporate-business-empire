@@ -3550,6 +3550,7 @@ const ACTIONS = {
               const data = JSON.parse(el.value);
               if (!data || typeof data !== 'object' || !data.company) throw new Error('bad');
               localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+              saveBlocked = true;
               location.reload();
             } catch (e) {
               toast('That save file is not valid.', 'bad');
