@@ -416,7 +416,7 @@ function computeEconomy(stats, plan) {
       const mat = materialCost(id);
       const price = ind.price;
       const retailRev = (ownSold + marketSold) * price * g;
-      const wholesaleRev = surplus * mat * 1.25 * g;
+      const wholesaleRev = surplus * mat * 1.6 * g;
       const contractRev = (plan.revenue[id] || 0) * (1 + 0.1 * (state.research.contracts || 0)) * (1 + newsContractPct()) * g;
       const matCost = st.production * mat;
       const stockCost = marketSold * mat * 1.8;

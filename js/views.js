@@ -247,11 +247,12 @@ function netWorthTitle() {
    ========================================================= */
 function estNet(t, regionId) {
   const r = REGIONS[regionId];
-  const wage = t.wage * r.wage;
+  const wage = t.wage * r.wage * 1.06;
   if (t.units) {
     const units = t.units * r.mult;
     const ind = INDUSTRIES[t.industry];
-    if (t.kind === 'factory') return units * (ind.price * 0.5) - units * materialCost(t.industry) - wage;
+    // Factories sell surplus at wholesale (60% markup on material); stores sell at retail.
+    if (t.kind === 'factory') return units * (materialCost(t.industry) * 0.6) - wage;
     return units * (ind.price - materialCost(t.industry) * 1.8) - wage;
   }
   return t.profit * r.mult - wage;
@@ -337,6 +338,7 @@ function renderBusinesses() {
         Buy ${esc(selected.name)} — ${money(selectedCost)}
       </button>
     </div>
+    ${selected.kind === 'factory' ? '<div class="small muted mt-2">🏭 Tip: factory output is sold at retail by your own stores — surplus goes to wholesale. Pair it with a store in the same industry for maximum profit.</div>' : ''}
     ${slotsFull ? '<div class="notice warn mt-2">All business slots are used. Research “Business Slots” in R&amp;D to expand.</div>' : ''}
     ${!isIndustryUnlocked(selected.industry) ? `<div class="notice warn mt-2">${esc(INDUSTRIES[selected.industry].name)} unlocks at ${money(INDUSTRY_UNLOCKS[selected.industry])} net worth.</div>` : ''}
   </div>
@@ -353,7 +355,7 @@ function renderBusinesses() {
   <div class="mobile-buy-bar">
     <div class="mbb-main">
       <div class="mbb-title">${esc(selected.name)} · ${esc(region.short)}</div>
-      <div class="mbb-sub">${money(selectedCost)} · net ${money(estNet(selected, regionId))}/tick · ${state.businesses.length}/${businessSlots()} slots${slotsFull ? ' · slots full' : (!canBuy && isIndustryUnlocked(selected.industry) ? ' · need cash' : '')}</div>
+      <div class="mbb-sub">${money(selectedCost)} · net ${money(estNet(selected, regionId))}/tick · ${state.businesses.length}/${businessSlots()} slots${selected.kind === 'factory' ? ' · feeds stores' : ''}${slotsFull ? ' · slots full' : (!canBuy && isIndustryUnlocked(selected.industry) ? ' · need cash' : '')}</div>
     </div>
     <button class="btn primary" data-act="buyBiz" data-type="${typeId}" data-region="${regionId}" ${canBuy ? '' : 'disabled'}>Buy</button>
   </div>`;
